@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>プロフィールクイズ大会</title>
+<style>
+:root{--y:#F4E511;--ink:#1b1d27;--sub:#5b6070;--line:#dcdfe6;--bg:#f6f7f9;--ok:#2FB36B;--ng:#E5484D}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+header{background:#14161f;color:#fff;display:flex;align-items:center;gap:24px;padding:10px 20px;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;color:var(--y);white-space:nowrap}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;color:#cfd3de;border:0;padding:8px 14px;border-radius:6px;font-size:14px;cursor:pointer}
+nav button.on{background:var(--y);color:#111;font-weight:700}
+main{padding:20px;max-width:1400px;margin:0 auto}
+h2{font-size:18px;margin:4px 0 12px}
+h3{font-size:15px;margin:18px 0 8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--sub);font-size:12.5px}
+button.b{background:#fff;border:1px solid #b9bfcc;border-radius:6px;padding:7px 12px;cursor:pointer;font-size:13.5px}
+button.b:hover{background:#f0f2f5}
+button.p{background:var(--y);border:1px solid #d6c80c;font-weight:700}
+button.p:hover{background:#ffe92e}
+button.d{color:var(--ng);border-color:#f1b8ba}
+button.sm{padding:3px 8px;font-size:12px}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--sub);font-weight:600;background:#fafbfc}
+input[type=text],input[type=number],input[type=date],select,textarea{border:1px solid #c5cad5;border-radius:6px;padding:5px 8px;font-size:13.5px;font-family:inherit}
+input[type=number]{width:70px}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11.5px;background:#eef0f4;color:#333;margin-right:4px}
+.tag.new{background:var(--y);color:#111;font-weight:700}
+.tag.lead{background:#14161f;color:var(--y)}
+.tag.ng{background:#fde8e8;color:#b42318}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.team{border-radius:10px;border:2px solid;padding:10px;background:#fff}
+.team h4{margin:0 0 6px;font-size:14px}
+.q{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;background:#fff}
+.q .meta{font-size:12px;color:var(--sub);margin-bottom:4px}
+.q .ans{margin-top:6px;font-size:13px;color:#0a6b3a}
+.warn{background:#fff6d6;border:1px solid #f0d36a;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px}
+.err{background:#fde8e8;border:1px solid #f1b8ba;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px}
+.live{display:grid;grid-template-columns:1fr 470px;gap:16px;align-items:start}
+.preview{width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;border:1px solid #333;background:#000;position:relative;container-type:size}
+.big{font-size:18px;font-weight:700;line-height:1.5}
+.teambtns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.tb{border:2px solid;border-radius:8px;padding:8px 10px;background:#fff;cursor:pointer;min-width:120px;text-align:left;font-size:13px}
+.tb.on{color:#fff}
+.tb.out{opacity:.45;text-decoration:line-through}
+.score{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:6px;margin:4px 0;color:#fff;font-weight:700}
+kbd{background:#eef0f4;border:1px solid #c5cad5;border-radius:4px;padding:0 5px;font-size:11.5px}
+.hidden{display:none}
+dl.prof{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;margin:0}
+dl.prof dt{color:var(--sub);font-size:12.5px}
+dl.prof dd{margin:0}
+/* スマホ操作（リモコン画面） */
+.qr{display:flex;gap:14px;align-items:center;margin-top:8px}
+.qr svg{width:150px;height:150px;flex:none;background:#fff}
+.ok{color:#0a6b3a;font-weight:700}
+body.rm{font-size:16px;background:#eef0f4}
+body.rm header{gap:10px;padding:10px 12px}
+body.rm main{padding:10px}
+.rm .live{display:block}
+.rm .hostonly,.rm kbd{display:none}
+.rm .card{padding:12px;margin-bottom:10px}
+.rm h2{font-size:17px}
+.rm .big{font-size:17px}
+.rm button.b{font-size:16px;padding:12px 14px;min-height:46px}
+.rm button.sm{font-size:15px;padding:8px 12px;min-height:40px}
+.rm [data-act=next]{flex:1 1 auto}
+.rm .teambtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rm .tb{min-width:0;font-size:16px;padding:12px}
+.rm input[type=text]{font-size:16px;width:100%!important;padding:8px}
+.rm .score span:last-child{white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+  <h1>プロフィールクイズ大会</h1>
+  <nav id="nav"></nav>
+  <span id="clock" class="muted" style="margin-left:auto;color:#cfd3de"></span>
+</header>
+<main id="main"></main>
+<input type="file" id="fileCsv" accept=".csv,text/csv" class="hidden">
+<input type="file" id="fileJson" accept=".json,application/json" class="hidden">
+
+<script>
+'use strict';
+/* =========================================================
+   基本データ
+   ========================================================= */
+const THEME = '#F4E511';
+const TEAM_COLORS = ['#E5484D', '#3E7BFA', '#2FB36B', '#9B5DE5', '#F2711C', '#14A3B8'];
+const TEAM_NAMES = ['赤チーム', '青チーム', '緑チーム', '紫チーム', 'オレンジチーム', '水色チーム'];
+
+const FIELDS = [
+  { k: 'birthday', label: '生年月日', kind: 'date' },
+  { k: 'blood', label: '血液型', kind: 'choice' },
+  { k: 'pref', label: '出身地', kind: 'choice' },
+  { k: 'mbti', label: 'MBTI', kind: 'choice' },
+  { k: 'hobby', label: '趣味・最近ハマってること', kind: 'text', s: v => `趣味・最近ハマってることは「${v}」` },
+  { k: 'prevJob', label: '前職', kind: 'text', s: v => `前職は「${v}」` },
+  { k: 'week', label: '1週間お金と時間が自由に使えたら', kind: 'text', s: v => `1週間お金と時間が自由に使えたら「${v}」` },
+  { k: 'dream', label: '小学生の頃の夢', kind: 'text', s: v => `小学生の頃の夢は「${v}」` },
+  { k: 'skill', label: '特技・隠れた才能', kind: 'text', s: v => `特技・隠れた才能は「${v}」` },
+  { k: 'dislike', label: '苦手なもの・食べられないもの', kind: 'text', s: v => `苦手なもの・食べられないものは「${v}」` },
+  { k: 'animal', label: '性格を動物に例えると', kind: 'text', s: v => `自分の性格を動物に例えると「${v}」` },
+  { k: 'movie', label: '一番おすすめしたい映画', kind: 'text', s: v => `一番おすすめしたい映画は「${v}」` },
+  { k: 'holidayType', label: '休日（インドア／アウトドア）', kind: 'choice' },
+  { k: 'holidayDetail', label: '休日の過ごし方', kind: 'text', s: v => `休日の過ごし方は「${v}」` },
+  { k: 'chrono', label: '朝型／夜型', kind: 'choice' },
+  { k: 'nickname', label: '子どもの頃のあだ名', kind: 'text', s: v => `子どもの頃のあだ名は「${v}」` },
+  { k: 'buyWhat', label: '人生で一番高かった買い物', kind: 'text', s: v => `人生で一番高かった買い物は「${v}」` },
+  { k: 'buyPrice', label: 'その値段', kind: 'money' },
+];
+const FIELD = Object.fromEntries(FIELDS.map(f => [f.k, f]));
+const TEXT_KEYS = FIELDS.filter(f => f.kind === 'text').map(f => f.k);
+const PREFS = ['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'];
+const MBTIS = ['INTJ','INTP','ENTJ','ENTP','INFJ','INFP','ENFJ','ENFP','ISTJ','ISFJ','ESTJ','ESFJ','ISTP','ISFP','ESTP','ESFP'];
+
+const FORMATS = {
+  ichisei:   { name: '一斉回答',   min: 1.5, sec: 40, desc: '全チームがホワイトボードに書いて、合図で一斉に見せる' },
+  hayaoshi:  { name: '早押し',     min: 1,   sec: 0,  desc: '分かったら挙手！最初のチームだけ回答。お手つきは、他のチームが1回答えるまで回答できない' },
+  hint:      { name: '段階ヒント', min: 3,   sec: 30, desc: 'ヒント1で正解＝3点、ヒント2＝2点、ヒント3＝1点。間違えたらその問題は回答権なし' },
+  nearpin:   { name: 'ニアピン',   min: 1.5, sec: 40, desc: '数字で答えて、いちばん近いチームに得点' },
+  sort:      { name: '並べ替え',   min: 2,   sec: 60, desc: '順番をホワイトボードに書く。完全一致で得点' },
+  uso:       { name: 'ウソ探し',   min: 1.5, sec: 40, desc: 'プロフィールに1つだけ混ざったウソを当てる' },
+  silhouette:{ name: 'シルエット', min: 1.5, sec: 0,  desc: '文字が少しずつ開いていく。分かったら挙手！（早押しルール）' },
+};
+const R2_POOL = ['ichisei', 'hayaoshi', 'nearpin', 'sort', 'uso', 'silhouette'];
+const R3_POOL = ['hint', 'hayaoshi', 'nearpin', 'sort', 'uso', 'silhouette'];
+const BUZZ_FORMATS = ['hayaoshi', 'silhouette'];
+
+const DEFAULT_SETTINGS = { total: 60, rules: 5, memo: 15, collect: 2, result: 5, r1: 8, r2: 13, r3: 12 };
+
+/* =========================================================
+   ユーティリティ
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const uid = () => Math.random().toString(36).slice(2, 10);
+const toHalf = s => String(s ?? '').replace(/[０-９．，]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+const norm = v => toHalf(v).trim().replace(/[\s　]+/g, '').replace(/[「」『』"]/g, '').toLowerCase();
+const NA_RE = /^(ng|ng（答えたくない）|ｎｇ|不明|わからない|分からない|なし|無し|-|ー|どっちも|どちらも|どちらでもない)$/i;
+const isNA = v => v === null || v === undefined || String(v).trim() === '' || NA_RE.test(String(v).trim());
+const mmss = sec => { sec = Math.max(0, Math.round(sec)); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; };
+const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+function parseMoney(s) {
+  if (s === null || s === undefined) return null;
+  let t = toHalf(s).replace(/[,\s　円約くらいぐらい程度ほど]/g, '');
+  if (!t || NA_RE.test(t)) return null;
+  let total = 0, hit = false, m;
+  if ((m = t.match(/([\d.]+)億/))) { total += parseFloat(m[1]) * 1e8; hit = true; t = t.replace(m[0], ''); }
+  if ((m = t.match(/([\d.]+)万/))) { total += parseFloat(m[1]) * 1e4; hit = true; t = t.replace(m[0], ''); }
+  if ((m = t.match(/([\d.]+)千/))) { total += parseFloat(m[1]) * 1e3; hit = true; t = t.replace(m[0], ''); }
+  if ((m = t.match(/^([\d.]+)$/))) { total += parseFloat(m[1]); hit = true; }
+  return hit && total > 0 ? Math.round(total) : null;
+}
+function fmtMoney(v) {
+  if (v === null || v === undefined) return '';
+  if (v >= 1e8) return `${+(v / 1e8).toFixed(2)}億円`;
+  if (v >= 1e4) return `${(+(v / 1e4).toFixed(1)).toLocaleString()}万円`;
+  return `${v.toLocaleString()}円`;
+}
+function parseDate(s) {
+  const m = toHalf(s).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+  if (!m) return '';
+  return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+}
+const bMonth = m => m.birthday ? Number(m.birthday.slice(5, 7)) : null;
+const bMD = m => m.birthday ? `${Number(m.birthday.slice(5, 7))}月${Number(m.birthday.slice(8, 10))}日` : '';
+
+/* 使える値かどうか（空欄・NG・本人がNG指定 → 使わない） */
+function usable(m, k) {
+  if ((m.ng || []).includes(k)) return false;
+  if (k === 'buyPrice') return typeof m.buyPrice === 'number' && m.buyPrice > 0 && usable(m, 'buyWhat');
+  if (k === 'birthday') return !!m.birthday;
+  return !isNA(m[k]);
+}
+function valueText(m, k) {
+  if (k === 'buyPrice') return fmtMoney(m.buyPrice);
+  if (k === 'birthday') return bMD(m);
+  if (k === 'blood') return `${m.blood}型`;
+  return m[k];
+}
+
+/* =========================================================
+   保存
+   ========================================================= */
+function load(key, def) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? def; } catch (e) { return def; } }
+function save() { localStorage.setItem('pq.db', JSON.stringify(DB)); localStorage.setItem('pq.event', JSON.stringify(EV)); }
+let DB = load('pq.db', { members: [], history: [] });
+let EV = load('pq.event', null);
+function newEvent() {
+  return {
+    settings: { ...DEFAULT_SETTINGS },
+    participants: DB.members.map(m => m.id), newbies: [], leaders: [],
+    teams: [], rounds: [], live: null, recorded: false,
+  };
+}
+if (!EV) EV = newEvent();
+const memberById = id => DB.members.find(m => m.id === id);
+const pool = () => EV.participants.map(memberById).filter(Boolean);
+const teamOf = id => EV.teams.find(t => t.members.includes(id));
+
+/* =========================================================
+   CSV 読み込み（Googleフォームの回答シート）
+   ========================================================= */
+function parseCSV(text) {
+  const rows = []; let row = [], cur = '', q = false;
+  text = text.replace(/^﻿/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(cur); rows.push(row); row = []; cur = '';
+    } else cur += c;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ''));
+}
+const HEADER_RULES = [
+  ['_skip', /タイムスタンプ|timestamp|メールアドレス/i],
+  ['kana', /ふりがな|フリガナ|よみ/],
+  ['holidayDetail', /具体/],
+  ['buyPrice', /いくら|金額|値段/],
+  ['name', /名前|氏名/],
+  ['birthday', /生年月日|誕生日/],
+  ['blood', /血液/],
+  ['pref', /出身/],
+  ['mbti', /mbti/i],
+  ['hobby', /趣味/],
+  ['prevJob', /前職/],
+  ['week', /1週間|１週間|一週間/],
+  ['dream', /夢/],
+  ['skill', /特技|才能/],
+  ['dislike', /苦手/],
+  ['animal', /動物/],
+  ['movie', /映画/],
+  ['holidayType', /休日|インドア|アウトドア/],
+  ['chrono', /朝型|夜型/],
+  ['nickname', /あだ名/],
+  ['buyWhat', /買い物/],
+];
+function importCSV(text) {
+  const rows = parseCSV(text);
+  if (rows.length < 2) throw new Error('データの行がありません');
+  const map = rows[0].map(h => { const r = HEADER_RULES.find(([, re]) => re.test(h)); return r ? r[0] : null; });
+  if (!map.includes('name')) throw new Error('「名前」の列が見つかりません');
+  let added = 0, updated = 0;
+  for (const r of rows.slice(1)) {
+    const m = { ng: [] };
+    map.forEach((k, i) => { if (k && k !== '_skip') m[k] = (r[i] ?? '').trim(); });
+    if (!m.name) continue;
+    m.birthday = parseDate(m.birthday || '');
+    m.buyPriceText = m.buyPrice || '';
+    m.buyPrice = parseMoney(m.buyPrice);
+    if (m.blood) m.blood = toHalf(m.blood).replace(/型/, '').toUpperCase().trim();
+    if (m.mbti) m.mbti = toHalf(m.mbti).toUpperCase().replace(/[-–].*$/, '').trim();
+    if (m.holidayType === 'どっちも') m.holidayType = '';
+    for (const k of Object.keys(m)) if (typeof m[k] === 'string' && /^ng/i.test(m[k].trim())) m[k] = 'NG';
+    const ex = DB.members.find(x => norm(x.name) === norm(m.name));
+    if (ex) { Object.assign(ex, m, { id: ex.id, ng: ex.ng || [] }); updated++; }
+    else { m.id = uid(); DB.members.push(m); EV.participants.push(m.id); added++; }
+  }
+  save();
+  return { added, updated };
+}
+
+/* =========================================================
+   サンプルデータ（架空の人物）
+   ========================================================= */
+function sampleMembers() {
+  const P = (name, kana, birthday, blood, pref, mbti, hobby, prevJob, week, dream, skill, dislike, animal, movie, holidayType, holidayDetail, chrono, nickname, buyWhat, buyPrice) =>
+    ({ id: uid(), name, kana, birthday, blood, pref, mbti, hobby, prevJob, week, dream, skill, dislike, animal, movie, holidayType, holidayDetail, chrono, nickname, buyWhat, buyPriceText: buyPrice, buyPrice: parseMoney(buyPrice), ng: [] });
+  return [
+    P('青木 陽介', 'あおき ようすけ', '1985-04-12', 'A', '大阪府', 'ESTJ', '釣り', '銀行員', 'アラスカでオーロラを見る', 'プロ野球選手', '暗算', 'パクチー', 'クマ', 'ショーシャンクの空に', 'アウトドア', '早朝の海釣り', '朝型', 'よっさん', '一戸建て', '3500万'),
+    P('石田 真紀', 'いしだ まき', '1988-09-03', 'O', '福岡県', 'ENFP', 'K-POPのライブ遠征', 'アパレル店員', 'ソウルで食べ歩き', 'ケーキ屋さん', '一度聞いた曲をピアノで弾ける', 'セロリ', 'ネコ', 'ラ・ラ・ランド', 'アウトドア', '推しのライブ遠征', '夜型', 'まきまき', 'ライブ遠征の旅費', '40万'),
+    P('上野 拓海', 'うえの たくみ', '1990-01-25', 'B', '北海道', 'INTP', 'レトロゲーム集め', 'SE', '家にこもってゲーム全クリ', '発明家', 'ルービックキューブ1分以内', 'トマト', 'フクロウ', 'マトリックス', 'インドア', '一日中レトロゲーム', '夜型', 'たっくん', 'ゲーミングPC', '45万'),
+    P('江口 さくら', 'えぐち さくら', '1992-03-30', 'A', '愛知県', 'ISFJ', 'パン作り', '保育士', '北海道でパン屋巡り', '保育士', '早口言葉', 'ゴーヤ', 'リス', 'となりのトトロ', 'インドア', 'パンを焼いて昼寝', '朝型', 'さっちゃん', '電動自転車', '15万'),
+    P('大西 健', 'おおにし けん', '1979-11-08', 'O', '広島県', 'ESTP', 'サウナ', '営業（不動産）', 'フィンランドでサウナ三昧', '消防士', '利き水', 'ピーマン', 'ゴリラ', 'トップガン', 'アウトドア', '昼まで寝て夕方からサウナ', '夜型', 'ケンケン', '車', '420万'),
+    P('加藤 美穂', 'かとう みほ', '1987-06-17', 'AB', '東京都', 'INFJ', '御朱印集め', '図書館司書', '京都のお寺巡り', '小説家', '速読', '牡蠣', 'シカ', 'ローマの休日', 'インドア', 'カフェで読書', '朝型', 'みぽりん', 'ピアノ', '80万'),
+    P('木村 翔太', 'きむら しょうた', '1995-02-14', 'B', '沖縄県', 'ENTP', 'スケボー', '居酒屋の店長', '世界一周', 'サッカー選手', 'けん玉', '納豆', 'イルカ', 'バック・トゥ・ザ・フューチャー', 'アウトドア', '海でスケボー', '夜型', 'しょーちゃん', 'バイク', '90万'),
+    P('久保 綾', 'くぼ あや', '1991-12-01', 'A', '宮城県', 'ISTJ', '家計簿アプリの研究', '経理', '温泉宿で何もしない', '銀行員', 'そろばん3段', 'レバー', 'ペンギン', 'プラダを着た悪魔', 'インドア', '家で映画を3本', '朝型', 'あやっぺ', 'ソファ', '30万'),
+    P('小林 大地', 'こばやし だいち', '1983-07-22', 'O', '長野県', 'ISTP', '登山', '自衛官', '日本アルプス縦走', '宇宙飛行士', 'ロープワーク', '生クリーム', 'オオカミ', 'インターステラー', 'アウトドア', '山でテント泊', '朝型', 'だいちゃん', '登山道具一式', '60万'),
+    P('佐々木 優', 'ささき ゆう', '1996-10-05', 'AB', '京都府', 'INFP', 'イラスト', 'デザイナー', 'パリの美術館巡り', '漫画家', '似顔絵', 'うに', 'ナマケモノ', '千と千尋の神隠し', 'インドア', '絵を描きながら昼寝', '夜型', 'ゆうぽん', 'タブレット', '20万'),
+    P('鈴木 亮', 'すずき りょう', '1986-05-19', 'A', '静岡県', 'ESFJ', '草野球', '高校の体育教師', '甲子園を全試合観戦', 'プロ野球選手', '声がでかい', 'なす', 'イヌ', 'ROOKIES', 'アウトドア', '子どもと公園', '朝型', 'りょうちん', 'マンション', '2800万'),
+    P('田中 恵', 'たなか めぐみ', '1993-08-28', 'O', '大阪府', 'ENFJ', 'ミュージカル観劇', '旅行会社', 'ブロードウェイに通う', 'アナウンサー', 'モノマネ', 'こんにゃく', 'ウサギ', 'グレイテスト・ショーマン', 'インドア', '劇場をはしご', '夜型', 'めぐ', 'ブランドバッグ', '35万'),
+    P('中村 洋平', 'なかむら ようへい', '1981-03-03', 'B', '兵庫県', 'ENTJ', '筋トレ', '商社', 'ハワイでゴルフ', '社長', '片手で腕立て伏せ', '辛いもの', 'ライオン', 'ウルフ・オブ・ウォールストリート', 'アウトドア', 'ジムで3時間', '朝型', 'ヨーヘイ', '腕時計', '120万'),
+    P('西川 由佳', 'にしかわ ゆか', '1989-11-11', 'A', '新潟県', 'ISFP', '陶芸', '花屋', '沖縄の離島でのんびり', 'お花屋さん', '日本酒の利き酒', 'ホヤ', 'カメ', '魔女の宅急便', 'インドア', 'ろくろを回す', '夜型', 'ゆかりん', '軽自動車', '150万'),
+    P('野口 誠', 'のぐち まこと', '1994-04-01', 'O', '熊本県', 'ESFP', 'カラオケ', '美容師', 'ラスベガスで豪遊', 'お笑い芸人', 'ヘアアレンジ', 'ブロッコリー', 'サル', 'ハングオーバー！', 'アウトドア', '友達とバーベキュー', '夜型', 'まこっちゃん', 'ドラム', '25万'),
+    P('橋本 彩花', 'はしもと あやか', '1998-06-30', 'B', '千葉県', 'ENFP', 'ダンス', 'ジムのインストラクター', 'ニューヨークでダンス留学', 'アイドル', 'ブリッジで歩ける', 'グリンピース', 'リス', 'ステップ・アップ', 'アウトドア', 'ダンス練習', '朝型', 'あやぴ', '留学費用', '200万'),
+    P('藤井 直樹', 'ふじい なおき', '1999-01-09', 'A', '岡山県', 'INTJ', 'ボードゲーム', '塾講師', 'ドイツのボードゲーム祭りに行く', '学校の先生', '暗記', 'うなぎ', 'キツネ', 'ソーシャル・ネットワーク', 'インドア', 'ボドゲカフェ', '夜型', 'なおっち', 'ボードゲーム100個', '50万'),
+    P('松本 莉子', 'まつもと りこ', '2000-09-15', 'O', '鹿児島県', 'ISFJ', '朝ヨガ', '事務', '北欧で雑貨巡り', 'パティシエ', '書道', 'ゴキブリ', 'ハムスター', 'アナと雪の女王', 'インドア', '雑貨屋巡り', '朝型', 'りこぴん', 'ベッド', '18万'),
+  ];
+}
+
+/* =========================================================
+   問題づくり
+   ========================================================= */
+function makeCtx(roundKey) {
+  const all = pool();
+  const used = new Set(), personCount = {};
+  for (const r of EV.rounds) for (const q of [...r.questions, ...r.spares]) {
+    (q.keys || []).forEach(k => used.add(k));
+    if (r.key !== 'r1') (q.persons || []).forEach(p => personCount[p] = (personCount[p] || 0) + 1);
+  }
+  const recent = new Set();
+  (DB.history || []).slice(-3).forEach(h => (h.used || []).forEach(k => recent.add(k)));
+  return { all, used, recent, personCount, roundKey, newbies: EV.newbies.filter(id => EV.participants.includes(id)) };
+}
+const otherThan = (arr, m) => arr.filter(x => x.id !== m.id);
+/* 対象者の並び：まだ出ていない人・チームの偏りが少ない人を優先 */
+function orderPersons(ctx, cands) {
+  const cap = 2;
+  const teamCount = {};
+  for (const [pid, c] of Object.entries(ctx.personCount)) { const t = teamOf(pid); if (t) teamCount[t.id] = (teamCount[t.id] || 0) + c; }
+  const all = shuffle(cands);
+  let ok = all.filter(m => ctx.roundKey === 'r1' || (ctx.personCount[m.id] || 0) < (ctx.newbies.includes(m.id) ? 2 : cap));
+  if (!ok.length) ok = all;
+  return ok
+    .sort((a, b) => ((ctx.personCount[a.id] || 0) - (ctx.personCount[b.id] || 0)) || ((teamCount[teamOf(a.id)?.id] || 0) - (teamCount[teamOf(b.id)?.id] || 0)));
+}
+const keyOf = (m, k) => `${m.id}:${k}`;
+const fresh = (ctx, m, k) => !ctx.used.has(keyOf(m, k));
+function fieldsFor(ctx, m, keys) {
+  const ok = keys.filter(k => usable(m, k) && fresh(ctx, m, k));
+  return [...shuffle(ok.filter(k => !ctx.recent.has(keyOf(m, k)))), ...shuffle(ok.filter(k => ctx.recent.has(keyOf(m, k))))];
+}
+const uniqueIn = (all, m, k) => !all.some(x => x.id !== m.id && usable(x, k) && norm(x[k]) === norm(m[k]));
+function subjects(ctx) {
+  if (ctx.roundKey === 'r1') return ctx.all.filter(m => ctx.newbies.includes(m.id));
+  return ctx.all;
+}
+function sentence(m, k) { return FIELD[k].s ? FIELD[k].s(m[k]) : `${FIELD[k].label}は「${valueText(m, k)}」`; }
+
+/* P-01 これは誰？ */
+function bWhoIs(ctx, { choices = true, keys = TEXT_KEYS } = {}) {
+  const subs = subjects(ctx);
+  for (const m of orderPersons(ctx, subs)) {
+    for (const k of fieldsFor(ctx, m, keys)) {
+      if (!uniqueIn(ctx.all, m, k)) continue;
+      let ch = null;
+      if (choices) {
+        const base = ctx.roundKey === 'r1' ? otherThan(subs, m) : otherThan(ctx.all, m);
+        if (base.length < 1) continue;
+        ch = shuffle([m, ...shuffle(base).slice(0, 3)]).map(x => x.name);
+      }
+      const s = sentence(m, k);
+      const t = pick([`${s}。これは誰？`, `「${m[k]}」――${FIELD[k].label}にこう答えたのは誰？`, `${s}。さて、誰のプロフィール？`]);
+      return { pattern: 'whoIs', text: t, choices: ch, answer: m.name, detail: `${m.name}さん：${FIELD[k].label}「${valueText(m, k)}」`, persons: [m.id], keys: [keyOf(m, k)] };
+    }
+  }
+  return null;
+}
+/* P-03 この人の〇〇は？ */
+function bAttr(ctx, { choices = true } = {}) {
+  const keys = [...TEXT_KEYS.filter(k => k !== 'buyWhat'), 'blood', 'pref', 'mbti'];
+  for (const m of orderPersons(ctx, subjects(ctx))) {
+    for (const k of fieldsFor(ctx, m, keys)) {
+      let ch = null;
+      if (choices) {
+        let others = [...new Set(otherThan(ctx.all, m).filter(x => usable(x, k) && norm(x[k]) !== norm(m[k])).map(x => valueText(x, k)))];
+        if (k === 'blood') others = ['A', 'B', 'O', 'AB'].filter(v => v !== m.blood).map(v => `${v}型`);
+        if (k === 'pref') others = [...new Set([...others, ...shuffle(PREFS).slice(0, 6)])].filter(v => v !== m.pref);
+        if (k === 'mbti') others = [...new Set([...others, ...shuffle(MBTIS).slice(0, 6)])].filter(v => v !== m.mbti);
+        if (others.length < 3) continue;
+        ch = shuffle([valueText(m, k), ...shuffle(others).slice(0, 3)]);
+      }
+      const lab = FIELD[k].label;
+      const t = pick([`${m.name}さんの「${lab}」は？`, `${m.name}さんに質問。「${lab}」は何？`, choices ? `次のうち、${m.name}さんの「${lab}」はどれ？` : `${m.name}さんの「${lab}」、答えてください！`]);
+      return { pattern: 'attr', text: t, choices: ch, answer: valueText(m, k), detail: `${m.name}さん：${lab}「${valueText(m, k)}」`, persons: [m.id], keys: [keyOf(m, k)] };
+    }
+  }
+  return null;
+}
+/* 仲間はずれ・人数当て で使う分類 */
+const CATS = {
+  blood: { label: '血液型', get: m => usable(m, 'blood') ? `${m.blood}型` : null, desc: v => v },
+  chrono: { label: '朝型／夜型', get: m => usable(m, 'chrono') ? m.chrono : null, desc: v => v },
+  holidayType: { label: '休日のインドア／アウトドア', get: m => usable(m, 'holidayType') ? m.holidayType : null, desc: v => `休日は${v}派` },
+  mbtiEI: { label: 'MBTIの最初の文字（E／I）', get: m => usable(m, 'mbti') && /^[EI]/.test(m.mbti) ? m.mbti[0] : null, desc: v => `MBTIが「${v}」で始まる` },
+};
+/* P-04 仲間はずれ探し */
+function bOdd(ctx) {
+  for (const ck of shuffle(Object.keys(CATS))) {
+    const cat = CATS[ck];
+    const has = ctx.all.filter(m => cat.get(m));
+    const groups = {};
+    has.forEach(m => (groups[cat.get(m)] = groups[cat.get(m)] || []).push(m));
+    for (const v of shuffle(Object.keys(groups))) {
+      if (groups[v].length < 3) continue;
+      const others = has.filter(m => cat.get(m) !== v);
+      if (!others.length) continue;
+      const odd = orderPersons(ctx, others)[0] || pick(others);
+      const three = shuffle(groups[v]).slice(0, 3);
+      const four = shuffle([...three, odd]);
+      const k = `odd:${ck}:${[...four].map(m => m.id).sort().join(',')}`;
+      if (ctx.used.has(k)) continue;
+      return {
+        pattern: 'odd', text: `この4人のうち、1人だけ「${cat.label}」が違う人がいます。誰？`,
+        choices: four.map(m => m.name), answer: odd.name,
+        detail: four.map(m => `${m.name}：${cat.get(m)}`).join('　'), persons: [odd.id], keys: [k, keyOf(odd, ck)],
+      };
+    }
+  }
+  return null;
+}
+/* P-07 人数当て（ニアピン） */
+function bCount(ctx) {
+  for (const ck of shuffle(Object.keys(CATS))) {
+    const cat = CATS[ck];
+    const has = ctx.all.filter(m => cat.get(m));
+    if (has.length < 5) continue;
+    const vals = shuffle([...new Set(has.map(cat.get))]);
+    for (const v of vals) {
+      const k = `count:${ck}:${v}`;
+      if (ctx.used.has(k)) continue;
+      const yes = has.filter(m => cat.get(m) === v);
+      return {
+        pattern: 'count', text: `今日の参加者${ctx.all.length}人のうち、「${cat.desc(v)}」の人は何人？`,
+        numeric: yes.length, unit: '人', answer: `${yes.length}人`,
+        detail: yes.map(m => m.name).join('、') + (has.length < ctx.all.length ? `（回答なし・NGの人は数えていません）` : ''),
+        persons: [], keys: [k],
+      };
+    }
+  }
+  return null;
+}
+/* 値段当て（ニアピン） */
+function bPrice(ctx) {
+  for (const m of orderPersons(ctx, ctx.all)) {
+    if (!usable(m, 'buyPrice') || !fresh(ctx, m, 'buyPrice')) continue;
+    return {
+      pattern: 'price', text: `${m.name}さんの人生で一番高かった買い物は「${m.buyWhat}」。だいたいいくらだった？`,
+      numeric: m.buyPrice, unit: '円', answer: fmtMoney(m.buyPrice), detail: `${m.name}さん：${m.buyWhat}（${m.buyPriceText || fmtMoney(m.buyPrice)}）`,
+      persons: [m.id], keys: [keyOf(m, 'buyPrice')],
+    };
+  }
+  return null;
+}
+/* P-06 並べ替え */
+function bSort(ctx) {
+  const kinds = shuffle(['birthday', 'buyPrice']);
+  for (const kind of kinds) {
+    const cands = orderPersons(ctx, ctx.all.filter(m => usable(m, kind)));
+    if (cands.length < 4) continue;
+    const val = m => kind === 'birthday' ? Number(m.birthday.slice(5, 7)) * 100 + Number(m.birthday.slice(8, 10)) : m.buyPrice;
+    const four = [];
+    for (const m of cands) { if (!four.some(x => val(x) === val(m))) four.push(m); if (four.length === 4) break; }
+    if (four.length < 4) continue;
+    const items = shuffle(four);
+    const order = [...items].sort((a, b) => kind === 'birthday' ? val(a) - val(b) : val(b) - val(a));
+    const k = `sort:${kind}:${items.map(m => m.id).sort().join(',')}`;
+    if (ctx.used.has(k)) continue;
+    const text = kind === 'birthday' ? 'この4人を、誕生日が早い順（1月1日に近い順）に並べてください' : 'この4人を、「人生で一番高かった買い物」の値段が高い順に並べてください';
+    return {
+      pattern: 'sort', text,
+      items: items.map((m, i) => `${letters[i]}. ${m.name}` + (kind === 'buyPrice' ? `（${m.buyWhat}）` : '')),
+      answer: order.map(m => letters[items.indexOf(m)]).join(' → '),
+      detail: order.map(m => `${m.name}：${kind === 'birthday' ? bMD(m) : fmtMoney(m.buyPrice)}`).join('　'),
+      persons: [], group: four.map(m => m.id), keys: [k],
+    };
+  }
+  return null;
+}
+/* P-09 ウソはどれ？ */
+function bUso(ctx) {
+  const keys = [...TEXT_KEYS, 'pref', 'blood', 'mbti'];
+  for (const m of orderPersons(ctx, subjects(ctx))) {
+    const fs = keys.filter(k => usable(m, k));
+    if (fs.length < 4) continue;
+    for (let tries = 0; tries < 6; tries++) {
+      const four = shuffle(fs).slice(0, 4);
+      const fakeK = four.find(k => otherThan(ctx.all, m).some(x => usable(x, k) && norm(x[k]) !== norm(m[k])) && fresh(ctx, m, k));
+      if (!fakeK) continue;
+      const donor = pick(otherThan(ctx.all, m).filter(x => usable(x, fakeK) && norm(x[fakeK]) !== norm(m[fakeK])));
+      const st = four.map(k => `${FIELD[k].label}：${valueText(k === fakeK ? donor : m, k)}`);
+      const fake = st[four.indexOf(fakeK)];
+      return {
+        pattern: 'uso', text: `${m.name}さんのプロフィール。1つだけウソが混ざっています。どれ？`,
+        choices: st, answer: fake,
+        detail: `本当は「${valueText(m, fakeK)}」（「${valueText(donor, fakeK)}」は${donor.name}さん）`,
+        persons: [m.id], keys: [keyOf(m, fakeK)],
+      };
+    }
+  }
+  return null;
+}
+/* P-02 段階ヒント */
+const HINT_G1 = { blood: m => `血液型は${m.blood}型`, chrono: m => m.chrono, holidayType: m => `休日は${m.holidayType}派`, bmonth: m => `${bMonth(m)}月生まれ`, mbtiEI: m => `MBTIは「${m.mbti[0]}」から始まる` };
+const HINT_G2 = { pref: m => `出身は${m.pref}`, mbti: m => `MBTIは${m.mbti}`, animal: m => `性格を動物に例えると「${m.animal}」`, prevJob: m => `前職は「${m.prevJob}」` };
+const HINT_G3 = ['dream', 'skill', 'movie', 'hobby', 'nickname', 'week', 'dislike', 'buyWhat', 'holidayDetail'];
+function hintUsable(m, k) {
+  if (k === 'bmonth') return usable(m, 'birthday');
+  if (k === 'mbtiEI') return usable(m, 'mbti') && /^[EI]/.test(m.mbti);
+  return usable(m, k);
+}
+function hintMatch(x, m, k) {
+  if (!hintUsable(x, k)) return false;
+  if (k === 'bmonth') return bMonth(x) === bMonth(m);
+  if (k === 'mbtiEI') return x.mbti[0] === m.mbti[0];
+  return norm(x[k]) === norm(m[k]);
+}
+function bHint(ctx) {
+  for (const m of orderPersons(ctx, ctx.all)) {
+    const g1 = Object.keys(HINT_G1).filter(k => hintUsable(m, k));
+    const g2 = Object.keys(HINT_G2).filter(k => hintUsable(m, k));
+    const g3 = HINT_G3.filter(k => usable(m, k) && fresh(ctx, m, k) && uniqueIn(ctx.all, m, k));
+    let best = null;
+    for (let t = 0; t < 40 && g1.length && g2.length && g3.length; t++) {
+      const k1 = pick(g1), k2 = pick(g2), k3 = pick(g3);
+      const c1 = ctx.all.filter(x => hintMatch(x, m, k1));
+      const c2 = c1.filter(x => hintMatch(x, m, k2));
+      const c3 = c2.filter(x => hintMatch(x, m, k3));
+      if (c3.length !== 1 || c1.length < 3) continue;
+      const score = (c2.length >= 2 && c2.length <= 3 ? 10 : 0) + Math.min(c1.length, 6);
+      if (!best || score > best.score) best = { k1, k2, k3, c1, c2, score };
+      if (score >= 13) break;
+    }
+    if (!best) continue;
+    return {
+      pattern: 'hint', text: 'ヒントから、誰のことか当ててください！',
+      hints: [HINT_G1[best.k1](m), HINT_G2[best.k2](m), sentence(m, best.k3)],
+      cands: [best.c1.map(x => x.name), best.c2.map(x => x.name), [m.name]],
+      answer: m.name, detail: `${m.name}さん`, persons: [m.id], keys: [keyOf(m, best.k3)],
+    };
+  }
+  return null;
+}
+/* シルエット（だんだん開く） */
+function bSilhouette(ctx) {
+  const q = bWhoIs(ctx, { choices: false });
+  if (!q) return null;
+  const m = memberById(q.persons[0]);
+  const k = q.keys[0].split(':')[1];
+  const shown = `${FIELD[k].label}：${m[k]}`;
+  const head = FIELD[k].label.length + 1;
+  const pos = shuffle([...Array(shown.length).keys()].filter(i => i >= head));
+  return { ...q, pattern: 'silhouette', text: 'この回答をしたのは誰？ 分かったら挙手！', reveal: shown, order: pos };
+}
+/* 早押し */
+function bHayaoshi(ctx) {
+  for (const f of shuffle([() => bWhoIs(ctx, { choices: false }), () => bWhoIs(ctx, { choices: false, keys: ['nickname'] }), () => bAttr(ctx, { choices: false })])) {
+    const q = f(); if (q) return q;
+  }
+  return null;
+}
+
+const BUILDERS = {
+  ichisei: ctx => ctx.roundKey === 'r1'
+    ? [() => bAttr(ctx), () => bUso(ctx), ...(ctx.newbies.length >= 2 ? [() => bWhoIs(ctx)] : [])]
+    : [() => bWhoIs(ctx), () => bAttr(ctx), () => bOdd(ctx), () => bWhoIs(ctx)],
+  hayaoshi: ctx => [() => bHayaoshi(ctx)],
+  hint: ctx => [() => bHint(ctx)],
+  nearpin: ctx => [() => bCount(ctx), () => bPrice(ctx)],
+  sort: ctx => [() => bSort(ctx)],
+  uso: ctx => [() => bUso(ctx)],
+  silhouette: ctx => [() => bSilhouette(ctx)],
+};
+function buildQuestion(round, format) {
+  const ctx = makeCtx(round.key);
+  const fns = shuffle(BUILDERS[format](ctx));
+  for (const f of fns) {
+    const q = f();
+    if (q) return Object.assign(q, { id: uid(), format, points: round.points, result: {}, st: {} });
+  }
+  return null;
+}
+
+/* 形式のくじ引き（前回と同じ組み合わせは避ける） */
+function drawFormats() {
+  const last = (DB.history || []).slice(-1)[0];
+  const lastR2 = last ? (last.r2 || []).slice().sort().join('+') : '';
+  const lastR3 = last ? last.r3 : '';
+  let r2;
+  const MAIN = ['ichisei', 'hayaoshi', 'uso', 'silhouette'];
+  for (let t = 0; t < 30; t++) {
+    r2 = shuffle(R2_POOL).slice(0, Math.random() < 0.5 ? 1 : 2);
+    if (!r2.some(f => MAIN.includes(f))) continue;
+    if (r2.slice().sort().join('+') !== lastR2) break;
+  }
+  let r3 = pick(R3_POOL.filter(f => f !== lastR3));
+  return { r2, r3 };
+}
+function questionCount(minutes, formats) {
+  const avg = formats.reduce((s, f) => s + FORMATS[f].min, 0) / formats.length;
+  return Math.max(1, Math.floor(minutes / avg));
+}
+function fillRound(round) {
+  round.questions = []; round.spares = [];
+  const want = questionCount(round.minutes, round.formats);
+  for (let i = 0; i < want + 3; i++) {
+    const f = round.formats[i % round.formats.length];
+    const q = buildQuestion(round, f);
+    if (!q) continue;
+    (round.questions.length < want ? round.questions : round.spares).push(q);
+  }
+}
+function generateAll(keepFormats) {
+  const s = EV.settings;
+  const fm = keepFormats && EV.rounds.length ? { r2: EV.rounds[1].formats, r3: EV.rounds[2].formats[0] } : drawFormats();
+  EV.rounds = [
+    { key: 'r1', name: 'ラウンド1　新人クイズ', minutes: s.r1, formats: ['ichisei'], points: 1, questions: [], spares: [] },
+    { key: 'r2', name: 'ラウンド2　全員クイズ', minutes: s.r2, formats: fm.r2, points: 1, questions: [], spares: [] },
+    { key: 'r3', name: 'ラウンド3　一発逆転', minutes: s.r3, formats: [fm.r3], points: 3, questions: [], spares: [] },
+  ];
+  for (const r of EV.rounds) fillRound(r);
+  // R3 の満点合計を R1+R2 の満点合計の半分以上に
+  const maxPts = r => r.questions.reduce((a, q) => a + q.points, 0);
+  const r3 = EV.rounds[2];
+  while (maxPts(r3) < (maxPts(EV.rounds[0]) + maxPts(EV.rounds[1])) / 2 && r3.spares.length) r3.questions.push(r3.spares.shift());
+  while (r3.spares.length < 2) { const q = buildQuestion(r3, r3.formats[0]); if (!q) break; r3.spares.push(q); }
+  // サドンデス用
+  EV.tiebreak = { key: 'tb', name: 'サドンデス', minutes: 5, formats: ['hayaoshi'], points: 1, questions: [], spares: [] };
+  for (let i = 0; i < 5; i++) { const q = buildQuestion(EV.tiebreak, 'hayaoshi'); if (q) EV.tiebreak.spares.push(q); }
+  EV.live = null; EV.recorded = false;
+  save();
+}
+
+/* =========================================================
+   チーム編成
+   ========================================================= */
+function teamCountFor(n) { return Math.max(3, Math.ceil(n / 5)); }
+function buildTeams() {
+  const ids = EV.participants.slice();
+  const n = teamCountFor(ids.length);
+  const leaders = EV.leaders.filter(id => ids.includes(id));
+  const teams = Array.from({ length: n }, (_, i) => ({ id: 't' + i, name: TEAM_NAMES[i], color: TEAM_COLORS[i], leader: leaders[i] || null, members: leaders[i] ? [leaders[i]] : [] }));
+  const smallest = (pred = () => true) => teams.filter(pred).sort((a, b) => a.members.length - b.members.length || Math.random() - .5)[0];
+  const newbieCount = t => t.members.filter(id => EV.newbies.includes(id)).length;
+  shuffle(ids.filter(id => EV.newbies.includes(id) && !leaders.includes(id))).forEach(id => {
+    const min = Math.min(...teams.map(newbieCount));
+    smallest(t => newbieCount(t) === min).members.push(id);
+  });
+  shuffle(ids.filter(id => !EV.newbies.includes(id) && !leaders.includes(id))).forEach(id => smallest().members.push(id));
+  EV.teams = teams;
+  save();
+}
+
+/* =========================================================
+   本番の進行
+   ========================================================= */
+function seq() {
+  const s = [{ screen: 'title' }, { screen: 'rules' }, { screen: 'memo' }];
+  EV.rounds.forEach((r, ri) => {
+    if (!r.questions.length) return;
+    s.push({ screen: 'round', ri });
+    r.questions.forEach((q, qi) => { s.push({ screen: 'question', ri, qi }); s.push({ screen: 'answer', ri, qi }); });
+    s.push({ screen: 'standings', ri });
+  });
+  s.push({ screen: 'result' });
+  if (EV.live && EV.live.tb) {
+    s.push({ screen: 'round', ri: 'tb' });
+    EV.tiebreak.questions.forEach((q, qi) => { s.push({ screen: 'question', ri: 'tb', qi }); s.push({ screen: 'answer', ri: 'tb', qi }); });
+    s.push({ screen: 'result', final: true });
+  }
+  return s;
+}
+function liveInit() { EV.live = { step: 0, startAt: null, roundStart: {}, memo: { end: null, paused: null }, timer: null, opened: false, tb: false, tbTeams: null }; save(); }
+const roundOf = ri => ri === 'tb' ? EV.tiebreak : EV.rounds[ri];
+function cur() { const s = seq(); return s[Math.min(EV.live.step, s.length - 1)]; }
+function curQ() { const c = cur(); return (c.screen === 'question' || c.screen === 'answer') ? roundOf(c.ri).questions[c.qi] : null; }
+
+function teamScore(t) {
+  let s = 0;
+  for (const r of [...EV.rounds, EV.tiebreak].filter(Boolean)) for (const q of r.questions) s += (r.key === 'tb' ? 0 : (q.result[t.id] || 0));
+  return s + (t.adjust || 0);
+}
+function tbWins(t) { return EV.tiebreak ? EV.tiebreak.questions.reduce((a, q) => a + (q.result[t.id] ? 1 : 0), 0) : 0; }
+function ranking() { return EV.teams.map(t => ({ t, s: teamScore(t) })).sort((a, b) => b.s - a.s); }
+function topTied() { const r = ranking(); if (!r.length) return []; return r.filter(x => x.s === r[0].s).map(x => x.t); }
+function winner() {
+  const tied = topTied();
+  if (tied.length === 1) return tied[0];
+  if (!EV.live.tb) return null;
+  const w = tied.filter(t => tbWins(t) > 0);
+  return w.length === 1 ? w[0] : null;
+}
+
+function go(delta) {
+  const s = seq();
+  const L = EV.live;
+  const before = cur();
+  L.step = Math.max(0, Math.min(s.length - 1, L.step + delta));
+  const c = cur();
+  if (before.screen === 'title' && c.screen !== 'title' && !L.startAt) L.startAt = Date.now();
+  if (c.screen === 'round' && !L.roundStart[c.ri]) L.roundStart[c.ri] = Date.now();
+  if (c.screen === 'memo' && !L.memo.end && !L.memo.paused) L.memo.end = Date.now() + EV.settings.memo * 60000;
+  L.timer = null;
+  if (c.screen === 'result' && !EV.recorded && !c.final) recordHistory();
+  save(); renderAll();
+}
+function recordHistory() {
+  const used = [];
+  EV.rounds.forEach(r => r.questions.forEach(q => used.push(...(q.keys || []))));
+  DB.history.push({ date: new Date().toISOString().slice(0, 10), r2: EV.rounds[1].formats, r3: EV.rounds[2].formats[0], used });
+  DB.history = DB.history.slice(-24);
+  EV.recorded = true;
+}
+function startTiebreak() {
+  const tied = topTied();
+  EV.live.tb = true; EV.live.tbTeams = tied.map(t => t.id);
+  if (!EV.tiebreak.questions.length && EV.tiebreak.spares.length) EV.tiebreak.questions.push(EV.tiebreak.spares.shift());
+  const s = seq(); EV.live.step = s.findIndex(x => x.screen === 'round' && x.ri === 'tb');
+  save(); renderAll();
+}
+function addSpare() {
+  const c = cur(); if (c.ri === undefined) return;
+  const r = roundOf(c.ri);
+  if (!r.spares.length) { const q = buildQuestion(r, r.formats[0]); if (q) r.spares.push(q); }
+  if (!r.spares.length) { alert('予備問題を作れませんでした'); return; }
+  const at = c.qi === undefined ? r.questions.length : c.qi + 1;
+  r.questions.splice(at, 0, r.spares.shift());
+  save(); renderAll();
+}
+function skipRestOfRound() {
+  const c = cur(); if (c.ri === undefined || c.qi === undefined) return;
+  const r = roundOf(c.ri);
+  const cut = r.questions.splice(c.qi + 1);
+  r.spares.unshift(...cut);
+  save(); renderAll();
+}
+
+/* 採点 */
+function setResult(q, teamId, pts) { if (pts) q.result[teamId] = pts; else delete q.result[teamId]; save(); renderAll(); }
+function eligibleTeams() { return EV.live && EV.live.tb && cur().ri === 'tb' ? EV.teams.filter(t => EV.live.tbTeams.includes(t.id)) : EV.teams; }
+function teamKey(i) {
+  const q = curQ(); const c = cur(); if (!q || c.screen !== 'question') return;
+  const t = eligibleTeams()[i]; if (!t) return;
+  if (BUZZ_FORMATS.includes(q.format)) buzz(q, t.id);
+  else if (q.format === 'hint') hintMark(q, t.id, true);
+  else if (q.format !== 'nearpin') setResult(q, t.id, q.result[t.id] ? 0 : q.points);
+}
+function buzz(q, teamId) {
+  if (q.st.locked === teamId || q.st.done) return;
+  q.st.buzz = teamId; save(); renderAll();
+}
+function buzzJudge(ok) {
+  const q = curQ(); if (!q || !q.st.buzz) return;
+  if (ok) { q.result[q.st.buzz] = q.points; q.st.done = true; q.st.buzz = null; }
+  else { q.st.locked = q.st.buzz; q.st.buzz = null; }
+  save(); renderAll();
+}
+function hintMark(q, teamId, ok) {
+  q.st.level = q.st.level || 1;
+  q.st.out = q.st.out || [];
+  if (q.st.out.includes(teamId)) return;
+  if (ok) { if (q.result[teamId]) delete q.result[teamId]; else q.result[teamId] = 4 - q.st.level; }
+  else { q.st.out.push(teamId); delete q.result[teamId]; }
+  save(); renderAll();
+}
+function nextReveal() {
+  const q = curQ(); if (!q) return;
+  if (q.format === 'hint') { q.st.level = Math.min(3, (q.st.level || 1) + 1); }
+  if (q.format === 'silhouette') { q.st.reveal = Math.min(4, (q.st.reveal || 1) + 1); }
+  save(); renderAll();
+}
+function judgeNearpin(raw) {
+  const q = curQ(); if (!q) return;
+  const vals = {};
+  if (!raw) { raw = {}; document.querySelectorAll('[data-near]').forEach(i => { raw[i.dataset.near] = i.value; }); }
+  for (const [tid, str] of Object.entries(raw)) { if (!EV.teams.some(t => t.id === tid)) continue; const v = q.unit === '円' ? parseMoney(String(str)) : parseFloat(toHalf(str)); if (v !== null && !isNaN(v)) vals[tid] = v; }
+  q.st.near = vals;
+  const ds = Object.entries(vals).map(([t, v]) => [t, Math.abs(v - q.numeric)]);
+  q.result = {};
+  if (ds.length) { const min = Math.min(...ds.map(d => d[1])); ds.filter(d => d[1] === min).forEach(([t]) => q.result[t] = q.points); }
+  save(); renderAll();
+}
+function startTimer() {
+  const q = curQ(); const sec = q && FORMATS[q.format].sec;
+  if (!sec) return;
+  EV.live.timer = { end: Date.now() + sec * 1000, sec }; save(); renderAll();
+}
+
+/* =========================================================
+   モニター（別ウィンドウ）
+   ========================================================= */
+const MON_CSS = `
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b0d1a;color:#fff;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;overflow:hidden}
+#m{position:absolute;inset:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0%,#1d2245 0%,#0b0d1a 65%)}
+.y{color:${THEME}}
+.bar{display:flex;align-items:center;gap:1.4vw;padding:1.6vw 3vw;background:rgba(0,0,0,.35);border-bottom:.35vw solid ${THEME}}
+.bar .rn{font-size:1.9vw;font-weight:800;color:${THEME};letter-spacing:.05em}
+.badge{font-size:1.5vw;padding:.3vw 1.1vw;border-radius:2vw;background:${THEME};color:#111;font-weight:800}
+.badge.o{background:transparent;color:${THEME};border:.2vw solid ${THEME}}
+.bar .qn{margin-left:auto;font-size:2.2vw;font-weight:900}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:2vw 5vw;gap:2.2vw}
+.qt{font-size:3.6vw;font-weight:800;line-height:1.45}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:1.4vw}
+.ch div{background:rgba(255,255,255,.07);border:.2vw solid rgba(255,255,255,.25);border-radius:1vw;padding:1.3vw 1.8vw;font-size:2.6vw;font-weight:700}
+.ch b{color:${THEME};margin-right:1vw}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.6vw;padding:3vw}
+.huge{font-size:7.5vw;font-weight:900;letter-spacing:.04em;color:${THEME};text-shadow:0 .4vw 0 #8a8000}
+.mid{font-size:3vw;font-weight:800}
+.small{font-size:2vw;color:#cfd3e6}
+.timer{position:absolute;right:3vw;bottom:2.5vw;font-size:5vw;font-weight:900;color:${THEME};font-variant-numeric:tabular-nums}
+.timer.low{color:#ff5c5c}
+.hints div{font-size:3vw;font-weight:800;padding:1vw 1.6vw;margin:.8vw 0;border-left:.6vw solid ${THEME};background:rgba(255,255,255,.06)}
+.hints div.wait{color:rgba(255,255,255,.25);border-left-color:rgba(255,255,255,.25)}
+.pts{font-size:2.4vw;font-weight:800}
+.sil{font-size:4.6vw;font-weight:900;letter-spacing:.12em;background:rgba(255,255,255,.06);padding:2vw;border-radius:1vw;text-align:center}
+.buzz{font-size:3.4vw;font-weight:900;padding:1vw 2vw;border-radius:1vw;text-align:center}
+.lock{font-size:2vw;color:#ffb3b3;text-align:center}
+.ans{font-size:5.4vw;font-weight:900;color:${THEME};text-align:center;line-height:1.3}
+.det{font-size:2.3vw;text-align:center;color:#e6e8f2;line-height:1.5}
+.res{display:flex;gap:1.2vw;justify-content:center;flex-wrap:wrap}
+.res span{font-size:2vw;font-weight:800;padding:.6vw 1.4vw;border-radius:1vw}
+.sb{width:70vw;display:flex;flex-direction:column;gap:1.2vw}
+.sb .row{display:flex;align-items:center;gap:1.5vw}
+.sb .nm{width:20vw;font-size:2.6vw;font-weight:800;text-align:right}
+.sb .bg{flex:1;height:4.2vw;background:rgba(255,255,255,.08);border-radius:.8vw;overflow:hidden}
+.sb .fg{height:100%;border-radius:.8vw;transition:width .8s}
+.sb .sc{width:9vw;font-size:3.2vw;font-weight:900;color:${THEME}}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:2vw;padding:1vw 4vw 3vw;flex:1}
+.rules h3{margin:0 0 1vw;color:${THEME};font-size:2.2vw}
+.rules li{font-size:1.75vw;margin:.6vw 0;line-height:1.45}
+.tm{display:flex;flex-wrap:wrap;gap:1vw}
+.tm div{border-radius:1vw;padding:.8vw 1.2vw;font-size:1.6vw;min-width:13vw}
+.tm b{display:block;font-size:1.9vw;margin-bottom:.3vw}
+.fs{position:fixed;bottom:.8vw;left:.8vw;opacity:.5;font-size:12px;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;z-index:9}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .5s ease-out}
+`;
+let monWin = null;
+function openMonitor() {
+  monWin = window.open('', 'pqMonitor', 'width=1280,height=760');
+  if (!monWin) { alert('ポップアップがブロックされました。ブラウザのアドレスバー右側からポップアップを許可してください。'); return; }
+  monWin.document.open();
+  monWin.document.write(`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>モニター｜プロフィールクイズ大会</title><style>${MON_CSS}</style></head><body><button class="fs" onclick="document.documentElement.requestFullscreen();this.remove()">クリックで全画面</button><div id="m"></div></body></html>`);
+  monWin.document.close();
+  monWin.document.onkeydown = onKey;
+  EV.live.opened = true;
+  renderMonitor();
+}
+function initPreview() {
+  const f = $('#pv'); if (!f || f.shadowRoot) return;
+  const sr = f.attachShadow({ mode: 'open' });
+  sr.innerHTML = `<style>${MON_CSS.replace(/(\d)vw/g, '$1cqw').replace('html,body{', ':host{display:block;').replace('#m{position:absolute', '#m{position:absolute;font-family:inherit')}.fs{display:none}</style><div id="m"></div>`;
+}
+function teamChip(t, extra = '') { return `<span style="background:${t.color}">${esc(t.name)}${extra}</span>`; }
+function monitorHTML() {
+  const c = cur();
+  const now = Date.now();
+  const L = EV.live;
+  const newbies = EV.newbies.map(memberById).filter(Boolean);
+  switch (c.screen) {
+    case 'title':
+      return `<div class="center"><div class="small">${new Date().getFullYear()}年${new Date().getMonth() + 1}月</div><div class="huge pop">プロフィール<br>クイズ大会</div>${newbies.length ? `<div class="mid">今月の新人：<span class="y">${newbies.map(m => esc(m.name)).join('、')}</span> さん</div>` : ''}</div>`;
+    case 'rules': {
+      const r = EV.rounds;
+      const fmts = r => r.formats.map(f => FORMATS[f].name).join('・');
+      return `<div class="bar"><span class="rn">ルール説明</span></div><div class="rules"><div><h3>大会の流れ</h3><ul>
+        <li>プロフィール資料を配ります。<b class="y">${EV.settings.memo}分</b>で覚えてください</li>
+        <li>時間になったら資料を回収して、クイズ開始！</li>
+        ${r.map(x => `<li><b class="y">${esc(x.name)}</b><br>${fmts(x)}／${x.points === 3 ? '<b class="y">1問最大3点！</b>' : '1問1点'}</li>`).join('')}
+        <li>新人さんはラウンド1の間はお休み（回答しません）</li>
+        <li>優勝チームにはご褒美あり！同点ならサドンデス</li></ul>
+        <h3>今回の出し方</h3><ul>${[...new Set(r.flatMap(x => x.formats))].map(f => `<li><b class="y">${FORMATS[f].name}</b>：${FORMATS[f].desc}</li>`).join('')}</ul></div>
+        <div><h3>チーム</h3><div class="tm">${EV.teams.map(t => `<div style="background:${t.color}"><b>${esc(t.name)}</b>${t.members.map(id => { const m = memberById(id); return m ? esc(m.name) + (id === t.leader ? '（リーダー）' : '') + (EV.newbies.includes(id) ? '★' : '') : ''; }).join('<br>')}</div>`).join('')}</div><div class="small" style="margin-top:1vw">★＝今月の新人</div></div></div>`;
+    }
+    case 'memo': {
+      const left = L.memo.paused !== null && L.memo.paused !== undefined ? L.memo.paused : Math.max(0, (L.memo.end || now) - now) / 1000;
+      if (left <= 0) return `<div class="center"><div class="huge pop">終了！</div><div class="mid">資料を回収します</div></div>`;
+      return `<div class="center"><div class="mid">プロフィールを覚えてください</div><div class="huge" style="font-size:16vw;font-variant-numeric:tabular-nums">${mmss(left)}</div><div class="small">終わったら資料を回収します</div></div>`;
+    }
+    case 'round': {
+      const r = roundOf(c.ri);
+      if (c.ri === 'tb') return `<div class="center"><div class="huge pop">サドンデス！</div><div class="mid">${eligibleTeams().map(t => `<span style="color:${t.color}">${esc(t.name)}</span>`).join(' vs ')}</div><div class="small">早押しで先に正解したチームが優勝！</div></div>`;
+      return `<div class="center"><div class="mid y">ROUND ${c.ri + 1}</div><div class="huge pop">${esc(r.name.split('　')[1])}</div><div class="mid">${r.formats.map(f => FORMATS[f].name).join('・')}　／　${r.points === 3 ? '1問最大3点！' : '1問1点'}</div><div class="small">${r.formats.map(f => FORMATS[f].desc).join('<br>')}</div>${c.ri === 0 ? '<div class="small y">新人さんはこのラウンドはお休みです</div>' : ''}</div>`;
+    }
+    case 'question': case 'answer': {
+      const r = roundOf(c.ri), q = r.questions[c.qi];
+      const n = c.ri === 'tb' ? `Q${c.qi + 1}` : `Q${c.qi + 1} / ${r.questions.length}`;
+      const pts = q.format === 'hint' ? '3→2→1点' : `${q.points}点`;
+      let h = `<div class="bar"><span class="rn">${esc(c.ri === 'tb' ? 'サドンデス' : r.name)}</span><span class="badge">${FORMATS[q.format].name}</span><span class="badge o">${pts}</span><span class="qn">${n}</span></div>`;
+      if (c.screen === 'question') {
+        h += `<div class="body"><div class="qt">${esc(q.text)}</div>`;
+        if (q.choices) h += `<div class="ch">${q.choices.map((x, i) => `<div><b>${letters[i]}</b>${esc(x)}</div>`).join('')}</div>`;
+        if (q.items) h += `<div class="ch">${q.items.map(x => `<div>${esc(x)}</div>`).join('')}</div>`;
+        if (q.format === 'hint') {
+          const lv = q.st.level || 1;
+          h += `<div class="hints">${q.hints.map((x, i) => i < lv ? `<div class="pop">ヒント${i + 1}：${esc(x)}</div>` : `<div class="wait">ヒント${i + 1}：？？？</div>`).join('')}</div><div class="pts y">いま正解すると ${4 - lv}点！</div>`;
+          const outs = (q.st.out || []).map(id => EV.teams.find(t => t.id === id)).filter(Boolean);
+          if (outs.length) h += `<div class="lock">回答権なし：${outs.map(t => esc(t.name)).join('、')}</div>`;
+        }
+        if (q.format === 'silhouette') {
+          const step = q.st.reveal || 1;
+          const open = new Set(q.order.slice(0, Math.ceil(q.order.length * step / 4)));
+          const head = q.reveal.length - q.order.length;
+          h += `<div class="sil">${[...q.reveal].map((ch, i) => i < head || open.has(i) ? esc(ch) : '●').join('')}</div>`;
+        }
+        if (BUZZ_FORMATS.includes(q.format)) {
+          const bt = EV.teams.find(t => t.id === q.st.buzz);
+          const lk = EV.teams.find(t => t.id === q.st.locked);
+          if (bt) h += `<div class="buzz pop" style="background:${bt.color}">回答権：${esc(bt.name)}</div>`;
+          if (lk) h += `<div class="lock">お手つき：${esc(lk.name)}（他のチームが答えるまで回答できません）</div>`;
+        }
+        h += `</div>`;
+        if (L.timer) { const left = Math.max(0, (L.timer.end - now) / 1000); h += `<div class="timer ${left <= 5 ? 'low' : ''}">${Math.ceil(left)}</div>`; }
+      } else {
+        const got = Object.entries(q.result).map(([id, p]) => [EV.teams.find(t => t.id === id), p]).filter(x => x[0]);
+        h += `<div class="center"><div class="small">${esc(q.text)}</div><div class="small">正解は…</div><div class="ans pop">${esc(q.answer)}</div><div class="det">${esc(q.detail)}</div>
+          ${q.st.near ? `<div class="res">${Object.entries(q.st.near).map(([id, v]) => { const t = EV.teams.find(x => x.id === id); return t ? `<span style="background:${t.color}">${esc(t.name)}：${q.unit === '円' ? fmtMoney(v) : v + q.unit}</span>` : ''; }).join('')}</div>` : ''}
+          <div class="res">${got.length ? got.map(([t, p]) => teamChip(t, ` +${p}点`)).join('') : '<span style="background:#444">正解チームなし</span>'}</div></div>`;
+      }
+      return h;
+    }
+    case 'standings': case 'result': {
+      const rk = ranking();
+      const max = Math.max(1, ...rk.map(x => x.s));
+      const isResult = c.screen === 'result';
+      const w = isResult ? winner() : null;
+      const tied = isResult && !w ? topTied() : [];
+      let head = isResult
+        ? (w ? `<div class="mid">優勝は…</div><div class="huge pop" style="color:${w.color};text-shadow:none">${esc(w.name)}！</div><div class="small">おめでとうございます！ご褒美をどうぞ🎉</div>` : `<div class="huge pop">同点！</div><div class="mid">${tied.map(t => esc(t.name)).join('・')} でサドンデス！</div>`)
+        : `<div class="mid y">${esc(EV.rounds[c.ri].name)} 終了時点</div>`;
+      return `<div class="center">${head}<div class="sb">${rk.map(({ t, s }) => `<div class="row"><div class="nm" style="color:${t.color}">${esc(t.name)}</div><div class="bg"><div class="fg" style="width:${s / max * 100}%;background:${t.color}"></div></div><div class="sc">${s}点</div></div>`).join('')}</div></div>`;
+    }
+  }
+  return '';
+}
+function renderMonitor() {
+  if (!EV.live || !EV.teams.length) return;
+  const html = monitorHTML();
+  if (monWin && !monWin.closed) { const m = monWin.document.getElementById('m'); if (m && m.dataset.h !== html) { m.innerHTML = html; m.dataset.h = html; } }
+  const f = $('#pv');
+  if (f && f.shadowRoot) { const m = f.shadowRoot.getElementById('m'); if (m && m.dataset.h !== html) { m.innerHTML = html; m.dataset.h = html; } }
+}
+
+/* 音 */
+let actx = null;
+/* ブラウザは「画面を一度クリックするまで音を出さない」ので、PCで最初にクリックしたときに音の準備をしておく */
+function unlockAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { } }
+document.addEventListener('pointerdown', unlockAudio);
+document.addEventListener('keydown', unlockAudio);
+function beep(freq = 880, dur = .25, times = 1) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    for (let i = 0; i < times; i++) {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = freq; o.connect(g); g.connect(actx.destination);
+      const t = actx.currentTime + i * (dur + .12);
+      g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+      o.start(t); o.stop(t + dur);
+    }
+  } catch (e) { }
+}
+
+/* =========================================================
+   画面（幹事・司会者用）
+   ========================================================= */
+let TAB = 'members';
+let editId = null;
+const TABS = [['members', '1. メンバー'], ['prep', '2. 大会準備'], ['questions', '3. 問題'], ['live', '4. 本番'], ['data', '5. データ']];
+function renderNav() { $('#nav').innerHTML = TABS.map(([k, l]) => `<button data-act="tab" data-k="${k}" class="${TAB === k ? 'on' : ''}">${l}</button>`).join(''); }
+
+function viewMembers() {
+  const ms = DB.members;
+  let h = `<div class="card"><h2>メンバー（${ms.length}人）</h2>
+  <div class="row"><button class="b p" data-act="csv">Googleフォームの回答CSVを読み込む</button><button class="b" data-act="sample">サンプルデータを入れる（お試し用）</button>${ms.length ? '<button class="b d" data-act="clearMembers">全員削除</button>' : ''}</div>
+  <p class="muted">回答シートで「ファイル → ダウンロード → カンマ区切り形式（.csv）」で保存したファイルを読み込みます。同じ名前の人は新しい回答で上書きします。「NG」と書かれた項目は出題しません。</p></div>`;
+  if (!ms.length) return h + `<div class="card muted">まだメンバーがいません。CSVを読み込むか、お試しでサンプルデータを入れてください。</div>`;
+  h += `<div class="card"><table><tr><th>名前</th><th>使える項目</th><th>出題NG・未回答</th><th></th></tr>`;
+  for (const m of ms) {
+    const keys = FIELDS.map(f => f.k);
+    const ok = keys.filter(k => usable(m, k));
+    const na = keys.filter(k => !usable(m, k)).map(k => FIELD[k].label);
+    h += `<tr><td><b>${esc(m.name)}</b><div class="muted">${esc(m.kana || '')}</div></td><td>${ok.length} / ${keys.length}</td><td>${na.map(x => `<span class="tag ng">${esc(x)}</span>`).join('')}</td><td style="white-space:nowrap"><button class="b sm" data-act="edit" data-id="${m.id}">編集</button> <button class="b sm d" data-act="delMember" data-id="${m.id}">削除</button></td></tr>`;
+    if (editId === m.id) h += `<tr><td colspan="4">${editor(m)}</td></tr>`;
+  }
+  return h + `</table></div>`;
+}
+function editor(m) {
+  const inp = (k, label, v) => `<label class="muted">${label}</label><div class="row"><input type="text" data-ed="${k}" value="${esc(v ?? '')}" style="flex:1">${FIELD[k] ? `<label class="muted"><input type="checkbox" data-edng="${k}" ${(m.ng || []).includes(k) ? 'checked' : ''}> 出題NG</label>` : ''}</div>`;
+  return `<div class="card" style="background:#fbfbfc"><div class="grid2">
+    <div>${inp('name', '名前', m.name)}${inp('kana', 'ふりがな', m.kana)}${inp('birthday', '生年月日（YYYY-MM-DD）', m.birthday)}${inp('blood', '血液型（A/B/O/AB）', m.blood)}${inp('pref', '出身地', m.pref)}${inp('mbti', 'MBTI', m.mbti)}${inp('hobby', '趣味・最近ハマってること', m.hobby)}${inp('prevJob', '前職', m.prevJob)}${inp('week', '1週間自由なら', m.week)}${inp('dream', '小学生の頃の夢', m.dream)}</div>
+    <div>${inp('skill', '特技・隠れた才能', m.skill)}${inp('dislike', '苦手なもの', m.dislike)}${inp('animal', '動物に例えると', m.animal)}${inp('movie', 'おすすめ映画', m.movie)}${inp('holidayType', 'インドア／アウトドア', m.holidayType)}${inp('holidayDetail', '休日の過ごし方', m.holidayDetail)}${inp('chrono', '朝型／夜型', m.chrono)}${inp('nickname', '子どもの頃のあだ名', m.nickname)}${inp('buyWhat', '一番高かった買い物', m.buyWhat)}${inp('buyPrice', 'その値段（例：250万）', m.buyPriceText || (m.buyPrice ? fmtMoney(m.buyPrice) : ''))}</div>
+  </div><div class="row" style="margin-top:10px"><button class="b p" data-act="saveEdit" data-id="${m.id}">保存</button><button class="b" data-act="edit" data-id="">閉じる</button></div></div>`;
+}
+
+function viewPrep() {
+  const ms = DB.members;
+  if (!ms.length) return `<div class="card">先に「1. メンバー」でプロフィールを読み込んでください。</div>`;
+  const s = EV.settings;
+  const n = EV.participants.length, tc = teamCountFor(n);
+  const leaders = EV.leaders.filter(id => EV.participants.includes(id));
+  let h = `<div class="card"><h2>参加者・新人・リーダー</h2><p class="muted">参加者 ${n}人 → <b>${tc}チーム</b>（1チーム5人まで）。リーダーを${tc}人選んでください（いま${leaders.length}人）。</p>
+  <div class="row" style="margin-bottom:8px"><button class="b sm" data-act="allIn">全員参加</button><button class="b sm" data-act="newEvent">大会をリセット（新しい月）</button></div>
+  <table><tr><th>名前</th><th>参加</th><th>今月の新人</th><th>リーダー</th></tr>${ms.map(m => `<tr><td>${esc(m.name)}</td>
+  <td><input type="checkbox" data-chk="participants" data-id="${m.id}" ${EV.participants.includes(m.id) ? 'checked' : ''}></td>
+  <td><input type="checkbox" data-chk="newbies" data-id="${m.id}" ${EV.newbies.includes(m.id) ? 'checked' : ''}></td>
+  <td><input type="checkbox" data-chk="leaders" data-id="${m.id}" ${EV.leaders.includes(m.id) ? 'checked' : ''}></td></tr>`).join('')}</table></div>`;
+  h += `<div class="card"><h2>時間（分）</h2><div class="row">${[['total', '全体'], ['rules', 'ルール説明'], ['memo', '暗記'], ['collect', '回収'], ['r1', 'R1 新人'], ['r2', 'R2 全員'], ['r3', 'R3 逆転'], ['result', '結果発表']].map(([k, l]) => `<label>${l} <input type="number" min="0" data-set="${k}" value="${s[k]}"></label>`).join('')}</div>`;
+  const sum = s.rules + s.memo + s.collect + s.r1 + s.r2 + s.r3 + s.result;
+  h += sum !== s.total ? `<div class="warn">内訳の合計が ${sum}分 です（全体 ${s.total}分）。</div>` : `<p class="muted">内訳の合計 ${sum}分。問題数は各ラウンドの時間と出し方から自動で決まります。</p>`;
+  h += `</div><div class="card"><h2>チーム</h2><div class="row"><button class="b p" data-act="buildTeams">チームを作る（ランダム）</button>${EV.teams.length ? '<button class="b" data-act="buildTeams">作り直す</button>' : ''}</div>`;
+  if (leaders.length !== tc) h += `<div class="warn">リーダーが${tc}人になっていません。足りないチームはリーダーなしで作ります。</div>`;
+  if (!EV.newbies.length) h += `<div class="warn">今月の新人が選ばれていません。ラウンド1（新人クイズ）は作られません。</div>`;
+  if (EV.teams.length) {
+    h += `<div class="teams" style="margin-top:12px">${EV.teams.map(t => `<div class="team" style="border-color:${t.color}"><h4><input type="text" data-tname="${t.id}" value="${esc(t.name)}" style="width:100%;border-color:${t.color};color:${t.color};font-weight:700"></h4>${t.members.map(id => { const m = memberById(id); if (!m) return ''; return `<div class="row" style="justify-content:space-between;margin:3px 0"><span>${esc(m.name)} ${id === t.leader ? '<span class="tag lead">リーダー</span>' : ''}${EV.newbies.includes(id) ? '<span class="tag new">新人</span>' : ''}</span><select data-move="${id}">${EV.teams.map(x => `<option value="${x.id}" ${x.id === t.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>`; }).join('')}</div>`).join('')}</div>`;
+  }
+  h += `</div><div class="card"><h2>準備</h2><div class="row"><button class="b" data-act="print">配布資料を印刷する</button><button class="b p" data-act="generate">問題を作る</button></div><p class="muted">「問題を作る」を押すと、ラウンド2・3の出し方をくじで決めて問題を作ります（前回と同じ組み合わせは避けます）。</p></div>`;
+  return h;
+}
+
+function qBlock(q, ri, qi, spare) {
+  let body = `<div class="big">${esc(q.text)}</div>`;
+  if (q.choices) body += `<div class="muted">${q.choices.map((c, i) => `${letters[i]}. ${esc(c)}`).join('　')}</div>`;
+  if (q.items) body += `<div class="muted">${q.items.map(esc).join('　')}</div>`;
+  if (q.hints) body += `<ol style="margin:4px 0">${q.hints.map((x, i) => `<li>${esc(x)} <span class="muted">（候補${q.cands[i].length}人：${q.cands[i].map(esc).join('、')}）</span></li>`).join('')}</ol>`;
+  if (q.reveal) body += `<div class="muted">表示：${esc(q.reveal)}</div>`;
+  return `<div class="q"><div class="meta">${spare ? '予備　' : `Q${qi + 1}　`}${FORMATS[q.format].name}　${q.format === 'hint' ? '3/2/1点' : q.points + '点'}</div>${body}
+  <div class="ans">正解：<b>${esc(q.answer)}</b>　<span class="muted">${esc(q.detail)}</span></div>
+  <div class="row" style="margin-top:6px"><button class="b sm" data-act="remake" data-ri="${ri}" data-qi="${qi}" data-sp="${spare ? 1 : 0}">作り直す</button><button class="b sm d" data-act="delQ" data-ri="${ri}" data-qi="${qi}" data-sp="${spare ? 1 : 0}">削除</button></div></div>`;
+}
+function viewQuestions() {
+  if (!EV.rounds.length) return `<div class="card">まだ問題がありません。「2. 大会準備」で「問題を作る」を押してください。</div>`;
+  let h = `<div class="card"><div class="row"><button class="b p" data-act="generate">全部作り直す（くじも引き直す）</button><button class="b" data-act="regenKeep">問題だけ作り直す（出し方はそのまま）</button><span class="muted">司会者用の画面です。モニターには映さないでください。</span></div></div>`;
+  EV.rounds.forEach((r, ri) => {
+    const pts = r.questions.reduce((a, q) => a + q.points, 0);
+    h += `<div class="card"><h2>${esc(r.name)}</h2><p class="muted">出し方：<b>${r.formats.map(f => FORMATS[f].name).join('・')}</b>　時間 ${r.minutes}分　${r.questions.length}問（満点 ${pts}点）</p>`;
+    if (ri === 0 && !r.questions.length) h += `<div class="warn">新人が選ばれていないか、新人のプロフィールから問題を作れませんでした。</div>`;
+    h += r.questions.map((q, qi) => qBlock(q, ri, qi, false)).join('');
+    if (r.spares.length) h += `<h3>予備問題（時間が余ったら使う）</h3>` + r.spares.map((q, qi) => qBlock(q, ri, qi, true)).join('');
+    h += `</div>`;
+  });
+  return h;
+}
+
+function viewLive() {
+  if (!EV.rounds.length || !EV.teams.length) return `<div class="card">チームと問題を先に作ってください（「2. 大会準備」）。</div>`;
+  if (!EV.live) return `<div class="card"><h2>本番</h2><p>モニターをつないだPCで使います。「本番を始める」を押してから「モニター画面を開く」で出てきたウィンドウを、モニター側に移して全画面にしてください。</p><button class="b p" data-act="liveStart">本番を始める</button></div>`;
+  const c = cur(), s = seq(), L = EV.live, set = EV.settings;
+  const q = curQ();
+  let ctrl = '';
+  const names = { title: 'タイトル', rules: 'ルール説明', memo: '暗記タイム', round: 'ラウンド扉', question: '出題中', answer: '正解発表', standings: '途中経過', result: '結果発表' };
+  if (c.screen === 'memo') {
+    ctrl = `<div class="big">暗記タイム 残り <span id="memoLeft">${memoLeftText()}</span></div><div class="row"><button class="b" data-act="memoPause">${L.memo.paused !== null && L.memo.paused !== undefined ? '再開' : '一時停止'}</button><button class="b" data-act="memoAdd">＋1分</button><button class="b" data-act="memoEnd">すぐ終了</button></div>`;
+  }
+  if (q) {
+    ctrl += `<div class="muted">${FORMATS[q.format].name}　${q.format === 'hint' ? '3/2/1点' : q.points + '点'}</div><div class="big">${esc(q.text)}</div>`;
+    if (q.choices) ctrl += `<div>${q.choices.map((x, i) => `${letters[i]}. ${esc(x)}`).join('　')}</div>`;
+    if (q.items) ctrl += `<div>${q.items.map(esc).join('　')}</div>`;
+    ctrl += `<div class="ans" style="color:#0a6b3a;margin:6px 0">正解：<b>${esc(q.answer)}</b>　<span class="muted">${esc(q.detail)}</span></div>`;
+    if (c.screen === 'question') {
+      const teams = eligibleTeams();
+      if (q.format === 'hint') {
+        const lv = q.st.level || 1;
+        ctrl += `<div>ヒント${lv}まで表示中（候補：${q.cands[lv - 1].map(esc).join('、')}）　<button class="b sm" data-act="reveal" ${lv >= 3 ? 'disabled' : ''}>次のヒント <kbd>H</kbd></button></div>
+        <p class="muted">正解のチームは○、間違えたチームは×（その問題は回答権なし）。○はいまのヒントの点数（${4 - lv}点）が入ります。</p>
+        <div class="teambtns">${teams.map((t, i) => { const out = (q.st.out || []).includes(t.id); const p = q.result[t.id]; return `<div class="tb ${out ? 'out' : ''}" style="border-color:${t.color}"><b style="color:${t.color}">${i + 1}. ${esc(t.name)}</b> ${p ? `+${p}点` : ''}<div class="row" style="margin-top:4px"><button class="b sm" data-act="hintOk" data-t="${t.id}" ${out ? 'disabled' : ''}>○</button><button class="b sm d" data-act="hintNg" data-t="${t.id}" ${out || p ? 'disabled' : ''}>×</button></div></div>`; }).join('')}</div>`;
+      } else if (BUZZ_FORMATS.includes(q.format)) {
+        if (q.format === 'silhouette') ctrl += `<div>開いている量 ${(q.st.reveal || 1)}/4　<button class="b sm" data-act="reveal" ${(q.st.reveal || 1) >= 4 ? 'disabled' : ''}>もっと開く <kbd>H</kbd></button></div>`;
+        const bt = EV.teams.find(t => t.id === q.st.buzz);
+        ctrl += `<p class="muted">最初に手を挙げたチームを押す<span class="hostonly">（キー <kbd>1</kbd>〜）</span>。お手つきのチームは、他のチームが答えるまで押せません。</p><div class="teambtns">${teams.map((t, i) => `<button class="tb ${q.st.buzz === t.id ? 'on' : ''} ${q.st.locked === t.id ? 'out' : ''}" style="border-color:${t.color};${q.st.buzz === t.id ? `background:${t.color}` : ''}" data-act="buzz" data-t="${t.id}" ${q.st.locked === t.id || q.st.done ? 'disabled' : ''}>${i + 1}. ${esc(t.name)}${q.result[t.id] ? ` +${q.result[t.id]}点` : ''}</button>`).join('')}</div>
+        ${bt ? `<div class="row"><b>回答権：${esc(bt.name)}</b><button class="b p" data-act="judge" data-ok="1">正解 <kbd>O</kbd></button><button class="b d" data-act="judge" data-ok="0">お手つき <kbd>X</kbd></button></div>` : ''}${q.st.done ? '<div class="muted">正解が出ました。「次へ」で正解発表。</div>' : ''}`;
+      } else if (q.format === 'nearpin') {
+        ctrl += `<p class="muted">各チームの答えを入れて「判定」。いちばん近いチームに${q.points}点（同じ差なら両方）。</p><div class="teambtns">${teams.map(t => `<label class="tb" style="border-color:${t.color}"><b style="color:${t.color}">${esc(t.name)}</b><br><input type="text" data-near="${t.id}" value="${q.st.near && q.st.near[t.id] !== undefined ? esc(q.unit === '円' ? fmtMoney(q.st.near[t.id]) : q.st.near[t.id]) : ''}" placeholder="${q.unit === '円' ? '例：300万' : '数字'}" style="width:110px"> ${q.result[t.id] ? `<b>+${q.result[t.id]}点</b>` : ''}</label>`).join('')}</div><button class="b p" data-act="nearJudge">判定</button>`;
+      } else {
+        ctrl += `<p class="muted">ホワイトボードを見て、正解のチームを押す<span class="hostonly">（キー <kbd>1</kbd>〜 でも切り替え）</span>。</p><div class="teambtns">${teams.map((t, i) => `<button class="tb ${q.result[t.id] ? 'on' : ''}" style="border-color:${t.color};${q.result[t.id] ? `background:${t.color}` : ''}" data-act="toggle" data-t="${t.id}">${i + 1}. ${esc(t.name)} ${q.result[t.id] ? '○ +' + q.result[t.id] + '点' : ''}</button>`).join('')}</div>`;
+      }
+      if (FORMATS[q.format].sec) ctrl += `<div class="row"><button class="b ${L.timer ? '' : 'p'}" data-act="timer">${L.timer ? '<span id="tleft">' + timerLeftText() + '</span>（押すとやり直し）' : `問題を読み終わったら：回答タイマー ${FORMATS[q.format].sec}秒スタート`} <kbd>T</kbd></button></div>`;
+    } else {
+      ctrl += `<div class="muted">正解発表中。点数を直すときは「戻る」で出題画面に戻ってください。</div>`;
+    }
+  }
+  if (c.screen === 'result' && !c.final && !winner() && !L.tb) ctrl += `<div class="warn">同点です。<button class="b p" data-act="tiebreak">サドンデスを始める</button></div>`;
+  if (c.ri === 'tb' && c.screen === 'answer' && !winner()) ctrl += `<div class="warn">まだ決まりません。<button class="b" data-act="spare">次のサドンデス問題を出す</button></div>`;
+
+  // 時間
+  const timeInfo = `<span id="timeinfo">${timeInfoText()}</span>`;
+  let roundWarn = '';
+  if (c.ri !== undefined && c.ri !== 'tb' && L.roundStart[c.ri]) {
+    const r = roundOf(c.ri);
+    const rel = (Date.now() - L.roundStart[c.ri]) / 60000;
+    const leftQ = c.qi === undefined ? r.questions.length : r.questions.length - c.qi - (c.screen === 'answer' ? 1 : 0);
+    const need = leftQ * (r.formats.reduce((a, f) => a + FORMATS[f].min, 0) / r.formats.length);
+    if (rel + need > r.minutes + 1 && leftQ > 1) roundWarn = `<div class="warn">このペースだと予定を約${Math.round(rel + need - r.minutes)}分オーバーします。<button class="b sm" data-act="cut">この問題でラウンドを終える</button></div>`;
+    else if (rel + need < r.minutes - 2 && c.screen !== 'round') roundWarn = `<div class="muted">時間に余裕があります。予備問題を足せます。</div>`;
+  }
+  const rk = ranking();
+  return `<div class="live"><div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${names[c.screen]}${c.ri !== undefined ? '　' + esc(c.ri === 'tb' ? 'サドンデス' : roundOf(c.ri).name) : ''}${c.qi !== undefined ? `　Q${c.qi + 1}` : ''}</h2><span class="muted">${L.step + 1} / ${s.length}</span></div>
+    <div class="muted" style="margin:4px 0 10px">${timeInfo}</div>${roundWarn}
+    <div class="row"><button class="b" data-act="prev">← 戻る</button><button class="b p" data-act="next" style="font-size:16px;padding:10px 28px">次へ → <kbd>Space</kbd></button>${q && c.screen === 'question' ? '<button class="b" data-act="show">正解発表へ <kbd>A</kbd></button>' : ''}${c.ri !== undefined && c.ri !== 'tb' ? '<button class="b" data-act="spare">予備問題を足す</button>' : ''}</div></div>
+    ${ctrl ? `<div class="card">${ctrl}</div>` : ''}
+  </div><div>
+    ${remoteCard()}
+    <div class="card hostonly"><div class="row" style="justify-content:space-between"><b>モニター</b><button class="b ${monWin && !monWin.closed ? '' : 'p'}" data-act="openMon">${monWin && !monWin.closed ? 'モニター画面を開き直す' : 'モニター画面を開く'}</button></div>
+    <div class="preview" id="pv" style="margin-top:8px"></div><p class="muted">上はモニターと同じ表示のプレビューです。</p></div>
+    <div class="card"><b>得点</b>${rk.map(({ t, s }) => `<div class="score" style="background:${t.color}"><span>${esc(t.name)}</span><span>${s}点 <button class="b sm" data-act="adj" data-t="${t.id}" data-d="-1">−</button> <button class="b sm" data-act="adj" data-t="${t.id}" data-d="1">＋</button></span></div>`).join('')}<p class="muted">±は手動の調整です。</p></div>
+    <div class="card muted hostonly">キー操作：<kbd>Space</kbd> 次へ　<kbd>A</kbd> 正解発表　<kbd>H</kbd> ヒント／開く　<kbd>T</kbd> タイマー　<kbd>1</kbd>〜 チーム　<kbd>O</kbd> 正解　<kbd>X</kbd> お手つき</div>
+  </div></div>`;
+}
+
+function timerLeftText() { const L = EV.live; if (!L || !L.timer) return ''; const left = Math.ceil(Math.max(0, (L.timer.end - Date.now()) / 1000)); return left > 0 ? `残り ${left}秒` : '時間切れ'; }
+function memoLeftText() { const L = EV.live; return mmss(L.memo.paused ?? Math.max(0, ((L.memo.end || Date.now()) - Date.now()) / 1000)); }
+function timeInfoText() {
+  const L = EV.live, c = cur();
+  if (!L.startAt) return 'まだ開始していません（「次へ」で開始）';
+  let t = `経過 ${mmss((Date.now() - L.startAt) / 1000)} / 全体 ${EV.settings.total}分`;
+  if (c.ri !== undefined && c.ri !== 'tb' && L.roundStart[c.ri]) { const r = roundOf(c.ri); t += `　｜　${r.name}：${((Date.now() - L.roundStart[c.ri]) / 60000).toFixed(1)}分経過 / 予定${r.minutes}分`; }
+  return t;
+}
+function viewData() {
+  return `<div class="card"><h2>データの書き出し・読み込み</h2><p>プロフィールと出題履歴は、このPCのブラウザの中に保存されています。PCを替えるときや幹事が交代するときは、ファイルに書き出して、新しいPCで読み込んでください。</p>
+  <div class="row"><button class="b p" data-act="export">ファイルに書き出す</button><button class="b" data-act="import">ファイルを読み込む</button></div></div>
+  <div class="card"><h2>出題履歴</h2>${DB.history.length ? `<table><tr><th>日付</th><th>R2の出し方</th><th>R3の出し方</th><th>使った項目数</th></tr>${DB.history.slice().reverse().map(h => `<tr><td>${esc(h.date)}</td><td>${(h.r2 || []).map(f => FORMATS[f]?.name).join('・')}</td><td>${FORMATS[h.r3]?.name || ''}</td><td>${(h.used || []).length}</td></tr>`).join('')}</table>` : '<p class="muted">まだありません。本番で結果発表まで進むと記録されます。</p>'}
+  ${DB.history.length ? '<button class="b sm d" data-act="clearHistory">履歴を消す</button>' : ''}</div>`;
+}
+
+function render() {
+  renderNav();
+  const v = { members: viewMembers, prep: viewPrep, questions: viewQuestions, live: viewLive, data: viewData }[TAB]();
+  const main = $('#main');
+  // 入力中の欄があるときは本番画面の再描画で入力を消さない
+  main.innerHTML = v;
+  if (TAB === 'live' && EV.live) { initPreview(); }
+}
+/* =========================================================
+   スマホ操作（PeerJSでPCとスマホを直接つなぐ）
+   PC：QRコードを出して待つ。スマホ：同じページを #remote=ID で開くとリモコン画面になる
+   ========================================================= */
+const REMOTE_ID = (location.hash.match(/^#remote=([\w-]+)/) || [])[1] || null;
+const LIBS = {
+  peer: 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
+  qr: 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js',
+};
+const RM_ACTS = ['next', 'prev', 'show', 'toggle', 'hintOk', 'hintNg', 'buzz', 'judge', 'reveal', 'nearJudge', 'timer', 'memoPause', 'memoAdd', 'memoEnd', 'spare', 'cut', 'tiebreak', 'adj'];
+const RM = { peer: null, conns: [], state: '', err: '', retry: 0 };
+function loadScript(src) {
+  return new Promise((ok, ng) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = () => ng(new Error(src)); document.head.appendChild(el); });
+}
+function peerOpts() { try { return JSON.parse(localStorage.getItem('pq.peerOpts') || '{}'); } catch { return {}; } }
+function remoteId() {
+  let id = localStorage.getItem('pq.remoteId');
+  if (!id) { id = 'pq-' + Array.from(crypto.getRandomValues(new Uint8Array(16)), b => (b % 36).toString(36)).join(''); localStorage.setItem('pq.remoteId', id); }
+  return id;
+}
+function appUrl() { return /^https?:/.test(location.protocol) ? location.origin + location.pathname : (localStorage.getItem('pq.appUrl') || ''); }
+function remoteUrl() { const u = appUrl(); return u ? u + '#remote=' + remoteId() : ''; }
+function qrSvg(text) { if (!window.qrcode) return ''; const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
+function remoteCard() {
+  const url = remoteUrl();
+  let h = '<div class="card hostonly"><div class="row" style="justify-content:space-between"><b>スマホで操作</b>';
+  if (!RM.peer) h += '<button class="b p" data-act="rmStart">スマホとつなぐ</button></div>';
+  else h += '<button class="b sm" data-act="rmStop">やめる</button></div>';
+  if (!/^https?:/.test(location.protocol)) h += `<div style="margin-top:8px"><label class="muted">アプリのURL（GitHub Pagesなど）<br><input type="text" data-appurl="1" value="${esc(appUrl())}" placeholder="https://〇〇.github.io/〇〇/" style="width:100%"></label></div>`;
+  if (RM.err) h += `<div class="err">${esc(RM.err)}</div>`;
+  if (RM.peer) {
+    if (RM.state !== 'ready') h += `<p class="muted">${esc(RM.state || '準備中…')}</p>`;
+    else if (!url) h += '<div class="warn">上にアプリのURLを入れてください。スマホはそのURLで開きます。</div>';
+    else h += `<div class="qr">${qrSvg(url)}<div><div class="${RM.conns.length ? 'ok' : 'muted'}">${RM.conns.length ? `スマホ ${RM.conns.length}台 つながっています` : 'スマホのカメラでQRコードを読み取ってください'}</div><p class="muted" style="word-break:break-all">${esc(url)}</p><p class="muted">PCとスマホの両方がインターネットにつながっている必要があります。このQRコードは参加者に見せないでください。</p></div></div>`;
+  } else h += '<p class="muted">スマホで「次へ」や正解チームの入力ができます。</p>';
+  return h + '</div>';
+}
+async function rmStart() {
+  if (RM.peer) return;
+  RM.err = ''; RM.state = '準備中…'; RM.peer = { pending: true }; render();
+  try { if (!window.Peer) await loadScript(LIBS.peer); if (!window.qrcode) await loadScript(LIBS.qr); }
+  catch { RM.peer = null; RM.state = ''; RM.err = 'インターネットにつながっていないため、スマホ操作を使えません。'; render(); return; }
+  const p = new Peer(remoteId(), peerOpts());
+  RM.peer = p;
+  p.on('open', () => { RM.state = 'ready'; RM.err = ''; RM.retry = 0; render(); });
+  p.on('connection', c => {
+    c.on('open', () => { RM.conns.push(c); rmSend(c); render(); });
+    c.on('data', d => rmOnData(d));
+    c.on('close', () => { RM.conns = RM.conns.filter(x => x !== c); render(); });
+    c.on('error', () => {});
+  });
+  p.on('disconnected', () => { if (RM.peer === p && !p.destroyed) setTimeout(() => { try { if (RM.peer === p) p.reconnect(); } catch {} }, 2000); });
+  p.on('error', e => {
+    if (RM.peer !== p) return;
+    if (e.type === 'unavailable-id' && RM.retry < 12) {   // PCを開き直した直前は前の接続が残っている
+      RM.retry++; p.destroy(); RM.peer = null; RM.state = ''; RM.err = '';
+      RM.peer = { pending: true }; RM.state = '前の接続が切れるのを待っています…'; render();
+      setTimeout(() => { RM.peer = null; rmStart(); }, 5000);
+      return;
+    }
+    if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) RM.err = 'つなぐためのサーバーに届きません。インターネット接続を確認してください。';
+    else if (e.type === 'browser-incompatible') RM.err = 'このブラウザはスマホ操作に対応していません。Chromeで開いてください。';
+    else if (e.type !== 'peer-unavailable') RM.err = '接続エラー（' + e.type + '）';
+    render();
+  });
+}
+function rmStop() { RM.conns.forEach(c => { try { c.close(); } catch {} }); RM.conns = []; if (RM.peer && RM.peer.destroy) RM.peer.destroy(); RM.peer = null; RM.state = ''; RM.err = ''; render(); }
+function rmPayload() {
+  if (!EV.live) return { t: 'view', step: -1, html: '<div class="card">PCで「4. 本番」の「本番を始める」を押すと、ここで操作できます。</div>' };
+  return { t: 'view', step: EV.live.step, html: viewLive() };
+}
+function rmSend(c) { try { if (c.open) c.send(rmPayload()); } catch {} }
+function rmBroadcast() { if (!RM.conns.length) return; const m = rmPayload(); RM.conns.forEach(c => { try { if (c.open) c.send(m); } catch {} }); }
+function rmOnData(d) {
+  if (!d || typeof d !== 'object') return;
+  if (d.t === 'hello') { rmBroadcast(); return; }
+  if (d.t !== 'act' || !EV.live || !RM_ACTS.includes(d.act)) return;
+  const ds = {}; for (const [k, v] of Object.entries(d.d || {})) if (typeof v === 'string') ds[k] = v;
+  if (d.act === 'nearJudge') judgeNearpin(d.vals && typeof d.vals === 'object' ? d.vals : {});
+  else ACT[d.act](ds);
+  rmBroadcast();
+}
+
+/* スマホ側（リモコン画面） */
+function runRemote(id) {
+  document.title = 'クイズ操作｜プロフィールクイズ大会';
+  document.body.className = 'rm';
+  document.body.innerHTML = '<header><h1>クイズ操作</h1><span id="rmst" style="margin-left:auto;color:#cfd3de;font-size:13px">つないでいます…</span></header><main id="rmMain"><div class="card">PCとつないでいます…</div></main>';
+  const st = t => { $('#rmst').textContent = t; };
+  let peer = null, conn = null, lastStep = null, timer = null;
+  const later = (f, ms) => { clearTimeout(timer); timer = setTimeout(f, ms); };
+  const connect = () => {
+    if (!peer || peer.destroyed) return;
+    if (peer.disconnected) { try { peer.reconnect(); } catch {} later(connect, 3000); return; }
+    const c = peer.connect(id, { reliable: true }); conn = c;
+    c.on('open', () => { st('🟢 つながっています'); c.send({ t: 'hello' }); });
+    c.on('data', onData);
+    c.on('close', () => { if (conn !== c) return; st('切れました。つなぎ直しています…'); later(connect, 2000); });
+    c.on('error', () => {});
+  };
+  const onData = d => {
+    if (!d || typeof d !== 'object') return;
+    const m = $('#rmMain');
+    if (d.t === 'view') {
+      const keep = {};
+      if (d.step === lastStep) m.querySelectorAll('[data-near]').forEach(i => { if (i.dataset.dirty) keep[i.dataset.near] = i.value; });
+      m.innerHTML = d.html;
+      m.querySelectorAll('[data-near]').forEach(i => { if (keep[i.dataset.near] !== undefined) { i.value = keep[i.dataset.near]; i.dataset.dirty = '1'; } });
+      lastStep = d.step;
+    } else if (d.t === 'tick') {
+      const ti = m.querySelector('#timeinfo'); if (ti) ti.textContent = d.timeinfo;
+      const ml = m.querySelector('#memoLeft'); if (ml) ml.textContent = d.memoLeft;
+      const tl = m.querySelector('#tleft'); if (tl) tl.textContent = d.tleft;
+    }
+  };
+  document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.near) e.target.dataset.dirty = '1'; });
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    if (!conn || !conn.open) { st('まだつながっていません'); return; }
+    const d = { ...el.dataset }; delete d.act;
+    const msg = { t: 'act', act: el.dataset.act, d };
+    if (msg.act === 'nearJudge') { msg.vals = {}; $('#rmMain').querySelectorAll('[data-near]').forEach(i => { msg.vals[i.dataset.near] = i.value; delete i.dataset.dirty; }); }
+    conn.send(msg);
+    if (navigator.vibrate) navigator.vibrate(15);
+  });
+  // 画面が消えないように（対応ブラウザのみ）
+  const wake = () => { try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch {} };
+  wake(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { wake(); if (!conn || !conn.open) connect(); } });
+  loadScript(LIBS.peer).then(() => {
+    peer = new Peer(peerOpts());
+    peer.on('open', connect);
+    peer.on('disconnected', () => { setTimeout(() => { try { peer.reconnect(); } catch {} }, 2000); });
+    peer.on('error', e => {
+      if (e.type === 'peer-unavailable') { st('PCが見つかりません。PCで「スマホとつなぐ」を押してください'); later(connect, 3000); }
+      else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) st('インターネットにつながりません');
+      else st('エラー（' + e.type + '）');
+    });
+  }).catch(() => st('インターネットにつながっていません'));
+}
+
+function renderAll() { render(); renderMonitor(); rmBroadcast(); }
+
+/* =========================================================
+   印刷（配布資料）
+   ========================================================= */
+function printSheet() {
+  const ms = pool().sort((a, b) => (EV.newbies.includes(b.id) ? 1 : 0) - (EV.newbies.includes(a.id) ? 1 : 0));
+  const keys = FIELDS.map(f => f.k).filter(k => k !== 'buyPrice');
+  const card = m => {
+    const rows = keys.filter(k => !(m.ng || []).includes(k)).map(k => {
+      let v = k === 'birthday' ? bMD(m) : k === 'blood' ? (m.blood ? m.blood + '型' : '') : m[k];
+      if (k === 'buyWhat' && m.buyWhat && !isNA(m.buyWhat)) v = `${m.buyWhat}${usable(m, 'buyPrice') ? `（${fmtMoney(m.buyPrice)}）` : ''}`;
+      if (!v || isNA(v)) return '';
+      return `<tr><th>${esc(FIELD[k].label)}</th><td>${esc(v)}</td></tr>`;
+    }).join('');
+    return `<div class="c">${EV.newbies.includes(m.id) ? '<span class="n">今月の新人</span>' : ''}<h2>${esc(m.name)} <small>${esc(m.kana || '')}</small></h2><table>${rows}</table></div>`;
+  };
+  const w = window.open('', 'pqPrint');
+  if (!w) { alert('ポップアップがブロックされました。許可してください。'); return; }
+  w.document.open();
+  w.document.write(`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>プロフィール資料</title><style>
+  @page{size:A4;margin:10mm}body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;margin:0;font-size:9.5pt}
+  h1{font-size:14pt;margin:0 0 6px;border-bottom:3px solid ${THEME};padding-bottom:4px}
+  .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}.c{border:1px solid #999;border-radius:6px;padding:6px 8px;break-inside:avoid;position:relative}
+  .c h2{font-size:12pt;margin:0 0 4px}.c small{font-size:8.5pt;color:#555;font-weight:normal}
+  .n{position:absolute;right:6px;top:6px;background:${THEME};font-weight:bold;font-size:8pt;padding:1px 6px;border-radius:8px}
+  table{border-collapse:collapse;width:100%}th{text-align:left;font-weight:normal;color:#555;width:38%;padding:1px 4px 1px 0;vertical-align:top;font-size:8.5pt}td{padding:1px 0;vertical-align:top}
+  .p{margin:8px 0}@media print{.p{display:none}}</style></head><body>
+  <div class="p"><button onclick="print()">印刷する</button> 印刷するとA4で出ます。チーム数分（${EV.teams.length || 3}部）印刷してください。</div>
+  <h1>プロフィールクイズ大会　プロフィール資料（${EV.settings.memo}分で覚えてね）</h1><div class="g">${ms.map(card).join('')}</div></body></html>`);
+  w.document.close();
+}
+
+/* =========================================================
+   イベント
+   ========================================================= */
+const ACT = {
+  tab: d => { TAB = d.k; render(); },
+  csv: () => $('#fileCsv').click(),
+  sample: () => { if (DB.members.length && !confirm('今のメンバーにサンプル18人を追加します。よろしいですか？')) return; const s = sampleMembers(); DB.members.push(...s); EV.participants.push(...s.map(m => m.id)); EV.newbies = s.slice(-3).map(m => m.id); EV.leaders = s.slice(0, 4).map(m => m.id); save(); render(); },
+  clearMembers: () => { if (!confirm('メンバーを全員削除します。よろしいですか？')) return; DB.members = []; EV = newEvent(); save(); render(); },
+  edit: d => { editId = d.id || null; render(); },
+  delMember: d => { const m = memberById(d.id); if (!confirm(`${m.name}さんを削除しますか？`)) return; DB.members = DB.members.filter(x => x.id !== d.id); ['participants', 'newbies', 'leaders'].forEach(k => EV[k] = EV[k].filter(x => x !== d.id)); save(); render(); },
+  saveEdit: d => {
+    const m = memberById(d.id);
+    document.querySelectorAll('[data-ed]').forEach(i => { m[i.dataset.ed] = i.value.trim(); });
+    m.birthday = parseDate(m.birthday); m.buyPriceText = m.buyPrice; m.buyPrice = parseMoney(m.buyPrice);
+    m.blood = toHalf(m.blood || '').replace('型', '').toUpperCase(); m.mbti = toHalf(m.mbti || '').toUpperCase();
+    m.ng = [...document.querySelectorAll('[data-edng]')].filter(i => i.checked).map(i => i.dataset.edng);
+    editId = null; save(); render();
+  },
+  allIn: () => { EV.participants = DB.members.map(m => m.id); save(); render(); },
+  newEvent: () => { if (!confirm('参加者・新人・チーム・問題をリセットします（プロフィールと履歴は残ります）。')) return; EV = newEvent(); save(); render(); },
+  buildTeams: () => { buildTeams(); render(); },
+  print: () => printSheet(),
+  generate: () => {
+    if (!EV.teams.length) buildTeams();
+    if (EV.rounds.length && !confirm('問題を作り直します。よろしいですか？')) return;
+    generateAll(false); TAB = 'questions'; render();
+  },
+  regenKeep: () => { generateAll(true); render(); },
+  remake: d => {
+    const r = EV.rounds[+d.ri]; const list = d.sp === '1' ? r.spares : r.questions; const old = list[+d.qi];
+    list.splice(+d.qi, 1);
+    const q = buildQuestion(r, old.format) || buildQuestion(r, pick(r.formats));
+    if (q) list.splice(+d.qi, 0, q); else { list.splice(+d.qi, 0, old); alert('ほかの問題を作れませんでした'); }
+    save(); render();
+  },
+  delQ: d => { const r = EV.rounds[+d.ri]; (d.sp === '1' ? r.spares : r.questions).splice(+d.qi, 1); save(); render(); },
+  liveStart: () => { liveInit(); render(); openMonitor(); },
+  openMon: () => openMonitor(),
+  rmStart: () => rmStart(), rmStop: () => rmStop(),
+  next: () => go(1), prev: () => go(-1),
+  show: () => { if (cur().screen === 'question') go(1); },
+  toggle: d => { const q = curQ(); setResult(q, d.t, q.result[d.t] ? 0 : q.points); },
+  hintOk: d => hintMark(curQ(), d.t, true), hintNg: d => hintMark(curQ(), d.t, false),
+  buzz: d => buzz(curQ(), d.t), judge: d => buzzJudge(d.ok === '1'),
+  reveal: () => nextReveal(), nearJudge: () => judgeNearpin(), timer: () => startTimer(),
+  memoPause: () => { const L = EV.live; if (L.memo.paused !== null && L.memo.paused !== undefined) { L.memo.end = Date.now() + L.memo.paused * 1000; L.memo.paused = null; } else { L.memo.paused = Math.max(0, (L.memo.end - Date.now()) / 1000); } save(); renderAll(); },
+  memoAdd: () => { const L = EV.live; if (L.memo.paused !== null && L.memo.paused !== undefined) L.memo.paused += 60; else L.memo.end = Math.max(L.memo.end, Date.now()) + 60000; save(); renderAll(); },
+  memoEnd: () => { EV.live.memo.end = Date.now(); EV.live.memo.paused = null; save(); renderAll(); },
+  spare: () => {
+    if (cur().ri === 'tb') { const r = EV.tiebreak; if (!r.spares.length) { const q = buildQuestion(r, 'hayaoshi'); if (q) r.spares.push(q); } if (r.spares.length) { r.questions.push(r.spares.shift()); save(); go(1); } return; }
+    addSpare();
+  },
+  cut: () => skipRestOfRound(),
+  tiebreak: () => startTiebreak(),
+  adj: d => { const t = EV.teams.find(x => x.id === d.t); t.adjust = (t.adjust || 0) + Number(d.d); save(); renderAll(); },
+  export: () => {
+    const blob = new Blob([JSON.stringify({ app: 'profile-quiz', version: 1, db: DB }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `profile-quiz-data-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+  },
+  import: () => $('#fileJson').click(),
+  clearHistory: () => { if (!confirm('出題履歴を消します。よろしいですか？')) return; DB.history = []; save(); render(); },
+};
+document.addEventListener('click', e => {
+  if (REMOTE_ID) return;
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  ACT[el.dataset.act]?.(el.dataset);
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.chk) {
+    const arr = EV[t.dataset.chk];
+    const i = arr.indexOf(t.dataset.id);
+    if (t.checked && i < 0) arr.push(t.dataset.id);
+    if (!t.checked && i >= 0) arr.splice(i, 1);
+    save(); render();
+  }
+  if (t.dataset.appurl) { let u = t.value.trim().replace(/#.*$/, ''); if (u && !/^https?:\/\//.test(u)) u = 'https://' + u; localStorage.setItem('pq.appUrl', u); render(); }
+  if (t.dataset.set) { EV.settings[t.dataset.set] = Number(t.value) || 0; save(); render(); }
+  if (t.dataset.tname) { const tm = EV.teams.find(x => x.id === t.dataset.tname); tm.name = t.value; save(); }
+  if (t.dataset.move) {
+    const id = t.dataset.move;
+    EV.teams.forEach(x => { x.members = x.members.filter(m => m !== id); if (x.leader === id) x.leader = null; });
+    EV.teams.find(x => x.id === t.value).members.push(id);
+    save(); render();
+  }
+});
+$('#fileCsv').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const r = importCSV(await f.text()); alert(`読み込みました：新しく${r.added}人、更新${r.updated}人`); } catch (err) { alert('読み込めませんでした：' + err.message); }
+  e.target.value = ''; render();
+});
+$('#fileJson').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const j = JSON.parse(await f.text()); if (!j.db || !Array.isArray(j.db.members)) throw new Error('形式が違います'); if (!confirm('今のデータを、このファイルの内容で置き換えます。よろしいですか？')) return; DB = j.db; DB.history = DB.history || []; EV = newEvent(); save(); alert('読み込みました'); } catch (err) { alert('読み込めませんでした：' + err.message); }
+  e.target.value = ''; render();
+});
+/* キー操作：手元の画面でも、モニター画面が前に出ていても効く */
+function onKey(e) {
+  if (REMOTE_ID || TAB !== 'live' || !EV.live) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const tg = e.target && e.target.tagName;
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tg)) return;
+  if (tg === 'BUTTON') e.target.blur();   // 押したボタンにスペースが二重に効かないように
+  const k = e.key.toLowerCase();
+  if (k === ' ') { e.preventDefault(); go(1); }
+  else if (k === 'backspace') { e.preventDefault(); go(-1); }
+  else if (k === 'a') ACT.show();
+  else if (k === 'h') nextReveal();
+  else if (k === 't') startTimer();
+  else if (k === 'o') buzzJudge(true);
+  else if (k === 'x') buzzJudge(false);
+  else if (/^[1-9]$/.test(k)) teamKey(Number(k) - 1);
+}
+document.addEventListener('keydown', onKey);
+
+/* 1秒ごとの更新（タイマー類） */
+let lastBeep = {};
+setInterval(() => {
+  if (REMOTE_ID) return;
+  if (RM.conns.length && EV.live) { const m = { t: 'tick', timeinfo: timeInfoText(), memoLeft: memoLeftText(), tleft: timerLeftText() }; RM.conns.forEach(c => { try { if (c.open) c.send(m); } catch {} }); }
+  $('#clock').textContent = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+  if (!EV.live || TAB !== 'live') { if (EV.live) renderMonitor(); return; }
+  const c = cur(), L = EV.live;
+  if (c.screen === 'memo' && L.memo.end && (L.memo.paused === null || L.memo.paused === undefined)) {
+    const left = (L.memo.end - Date.now()) / 1000;
+    if (left <= 60 && left > 59 && !lastBeep.m1) { beep(660, .2, 2); lastBeep.m1 = 1; }
+    if (left <= 0 && !lastBeep.m0) { beep(880, .5, 3); lastBeep.m0 = 1; }
+  }
+  if (L.timer) { const left = (L.timer.end - Date.now()) / 1000; if (left <= 0 && L.timer.end !== lastBeep.t) { beep(520, .6, 1); lastBeep.t = L.timer.end; } }
+  const ti = $('#timeinfo'); if (ti) ti.textContent = timeInfoText();
+  const ml = $('#memoLeft'); if (ml) ml.textContent = memoLeftText();
+  const tl = $('#tleft'); if (tl) tl.textContent = timerLeftText();
+  renderMonitor();
+}, 1000);
+
+if (REMOTE_ID) runRemote(REMOTE_ID); else render();
+</script>
+</body>
+</html>
