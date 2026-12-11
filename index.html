@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>プロフィールクイズ大会</title>
 <style>
 :root{--y:#F4E511;--ink:#1b1d27;--sub:#5b6070;--line:#dcdfe6;--bg:#f6f7f9;--ok:#2FB36B;--ng:#E5484D}
@@ -59,21 +60,80 @@ dl.prof dd{margin:0}
 .qr{display:flex;gap:14px;align-items:center;margin-top:8px}
 .qr svg{width:150px;height:150px;flex:none;background:#fff}
 .ok{color:#0a6b3a;font-weight:700}
-body.rm{font-size:16px;background:#eef0f4}
-body.rm header{gap:10px;padding:10px 12px}
-body.rm main{padding:10px}
-.rm .live{display:block}
-.rm .hostonly,.rm kbd{display:none}
-.rm .card{padding:12px;margin-bottom:10px}
-.rm h2{font-size:17px}
-.rm .big{font-size:17px}
-.rm button.b{font-size:16px;padding:12px 14px;min-height:46px}
-.rm button.sm{font-size:15px;padding:8px 12px;min-height:40px}
-.rm [data-act=next]{flex:1 1 auto}
-.rm .teambtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rm .tb{min-width:0;font-size:16px;padding:12px}
-.rm input[type=text]{font-size:16px;width:100%!important;padding:8px}
-.rm .score span:last-child{white-space:nowrap}
+/* --- スマホ（iOS風） --- */
+body.rm{--rbg:#f2f2f7;--rcard:#fff;--rtxt:#000;--rsub:#8e8e93;--rsep:rgba(60,60,67,.18);--rfill:rgba(118,118,128,.12);--rok:#34c759;--rng:#ff3b30;
+  margin:0;background:var(--rbg);color:var(--rtxt);font:17px/1.35 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,sans-serif;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+@media (prefers-color-scheme:dark){body.rm{--rbg:#000;--rcard:#1c1c1e;--rtxt:#fff;--rsub:#8e8e93;--rsep:rgba(84,84,88,.6);--rfill:rgba(118,118,128,.24)}}
+.rm button{font:inherit;color:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.rm .r-nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background:color-mix(in srgb,var(--rbg) 80%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--rsep)}
+.rm .r-navt{font-weight:600;font-size:17px}
+.rm .r-conn{margin-left:auto;font-size:13px;color:var(--rsub);display:flex;align-items:center;gap:6px}
+.rm .r-conn.on::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rok)}
+.rm #rmMain{padding:12px 16px calc(110px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.rm .r-head{padding:6px 4px 14px}
+.rm .r-eyebrow{font-size:13px;color:var(--rsub);font-weight:600}
+.rm .r-title{font-size:28px;font-weight:700;letter-spacing:-.01em;line-height:1.15;margin-top:2px}
+.rm .r-of{color:var(--rsub);font-weight:600}
+.rm .r-sub{font-size:13px;color:var(--rsub);margin-top:6px}
+.rm .r-sec{font-size:13px;color:var(--rsub);margin:18px 16px 6px;text-transform:none}
+.rm .r-card{background:var(--rcard);border-radius:12px;padding:14px 16px;margin-bottom:8px}
+.rm .r-list{padding:0 0 0 16px}
+.rm .r-row{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 16px 6px 0;border-bottom:.5px solid var(--rsep)}
+.rm .r-list .r-row:last-child{border-bottom:0}
+.rm .r-dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--c)}
+.rm .r-tn{flex:1;min-width:0;font-size:17px}
+.rm .r-score{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;min-width:2.2em;text-align:right}
+.rm .r-meta{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.rm .r-chip{background:#F4E511;color:#000;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.rm .r-pt{font-size:13px;color:var(--rsub);font-weight:600}
+.rm .r-q{font-size:19px;font-weight:600;line-height:1.4}
+.rm .r-choices{margin:10px 0 0;padding:0;list-style:none;font-size:16px;color:var(--rsub)}
+.rm .r-choices li{padding:3px 0}
+.rm .r-choices b{color:var(--rtxt);margin-right:6px}
+.rm .r-ans{margin-top:12px;background:rgba(52,199,89,.12);border-radius:10px;padding:10px 12px}
+.rm .r-ans-l{font-size:12px;font-weight:700;color:var(--rok)}
+.rm .r-ans-v{font-size:20px;font-weight:700}
+.rm .r-ans-d{font-size:13px;color:var(--rsub);margin-top:2px}
+.rm .r-hint{margin-top:12px;font-size:15px}
+.rm .r-hint div{padding:6px 0;border-top:.5px solid var(--rsep)}
+.rm .r-hint .off{color:var(--rsub)}
+.rm .r-note{font-size:13px;color:var(--rsub);margin:6px 16px 0}
+.rm .r-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;width:100%;border:0;border-radius:12px;padding:12px 16px;font-size:17px;font-weight:600;background:var(--rfill);color:var(--rtxt);cursor:pointer}
+.rm .r-btn:active,.rm .r-team:active,.rm .r-seg button:active,.rm .r-step button:active{opacity:.55}
+.rm .r-btn:disabled,.rm .r-team:disabled,.rm .r-seg button:disabled{opacity:.35}
+.rm .r-btn.pri{background:#F4E511;color:#000}
+.rm .r-btn.ok{background:var(--rok);color:#fff}
+.rm .r-btn.ng{background:var(--rng);color:#fff}
+.rm .r-btn small{font-size:13px;font-weight:500;opacity:.8}
+.rm .r-timer{flex-direction:column;gap:0;min-height:64px}
+.rm .r-timer.run{background:#1c1c1e;color:#F4E511}
+.rm .r-timer.run #tleft{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.rm .r-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rm .r-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.rm .r-teams{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rm .r-team{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:68px;border:0;border-radius:14px;padding:10px 14px;
+  background:var(--rcard);box-shadow:inset 0 0 0 2px var(--c);text-align:left;cursor:pointer}
+.rm .r-team .r-tn{font-size:17px;font-weight:600}
+.rm .r-team .r-ts{font-size:13px;color:var(--rsub)}
+.rm .r-team.on{background:var(--c);color:#fff;box-shadow:none}
+.rm .r-team.on .r-ts{color:rgba(255,255,255,.9)}
+.rm .r-team.out{opacity:.4}
+.rm .r-team.out .r-tn{text-decoration:line-through}
+.rm .r-seg{display:flex;background:var(--rfill);border-radius:9px;padding:2px;gap:2px;flex:none}
+.rm .r-seg button{border:0;background:transparent;min-width:52px;min-height:40px;border-radius:7px;font-size:18px;font-weight:700;cursor:pointer}
+.rm .r-seg button.sel-ok{background:var(--rok);color:#fff}
+.rm .r-seg button.sel-ng{background:var(--rng);color:#fff}
+.rm .r-step{display:flex;gap:6px;flex:none}
+.rm .r-step button{width:40px;height:34px;border:0;border-radius:8px;background:var(--rfill);font-size:18px;cursor:pointer}
+.rm .r-in{width:7.5em;font:inherit;font-size:17px;padding:8px 10px;border-radius:9px;border:0;background:var(--rfill);color:var(--rtxt);text-align:right}
+.rm .r-big{font-size:56px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rm .r-center{text-align:center}
+.rm .r-warn{background:rgba(255,204,0,.18);border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:8px}
+.rm .r-bar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:1fr 2.2fr;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb,var(--rbg) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--rsep)}
+.rm .r-bar .r-btn{min-height:56px;font-size:18px}
 </style>
 </head>
 <body>
@@ -1198,8 +1258,56 @@ async function rmStart() {
 }
 function rmStop() { RM.conns.forEach(c => { try { c.close(); } catch {} }); RM.conns = []; if (RM.peer && RM.peer.destroy) RM.peer.destroy(); RM.peer = null; RM.state = ''; RM.err = ''; render(); }
 function rmPayload() {
-  if (!EV.live) return { t: 'view', step: -1, html: '<div class="card">PCで「4. 本番」の「本番を始める」を押すと、ここで操作できます。</div>' };
-  return { t: 'view', step: EV.live.step, html: viewLive() };
+  if (!EV.live || !EV.rounds.length) return { t: 'view', step: -1, html: '<div class="r-head"><div class="r-title">待機中</div><div class="r-sub">PCで「4. 本番」の「本番を始める」を押すと、ここで操作できます。</div></div>' };
+  return { t: 'view', step: EV.live.step, html: remoteHTML() };
+}
+/* スマホ用の操作画面（iOS風）。ボタンは手元の画面と同じ data-act を使う */
+function remoteHTML() {
+  const c = cur(), s = seq(), L = EV.live, q = curQ();
+  const names = { title: 'タイトル', rules: 'ルール説明', memo: '暗記タイム', round: 'ラウンド扉', question: '出題中', answer: '正解発表', standings: '途中経過', result: '結果発表' };
+  const r = c.ri !== undefined ? roundOf(c.ri) : null;
+  const rname = c.ri === 'tb' ? 'サドンデス' : r ? r.name.replace('　', ' ') : 'プロフィールクイズ大会';
+  let h = `<div class="r-head"><div class="r-eyebrow">${esc(rname)}</div><div class="r-title">${q ? `Q${c.qi + 1}<span class="r-of"> / ${r.questions.length}</span>　${names[c.screen]}` : names[c.screen]}</div><div class="r-sub" id="timeinfo">${esc(timeInfoText())}</div></div>`;
+  if (c.screen === 'memo') {
+    const paused = L.memo.paused !== null && L.memo.paused !== undefined;
+    h += `<div class="r-card r-center"><div class="r-pt">残り時間${paused ? '（一時停止中）' : ''}</div><div class="r-big" id="memoLeft">${memoLeftText()}</div><div class="r-3"><button class="r-btn" data-act="memoPause">${paused ? '再開' : '一時停止'}</button><button class="r-btn" data-act="memoAdd">＋1分</button><button class="r-btn" data-act="memoEnd">終了</button></div></div>`;
+  }
+  if (q) {
+    const pts = q.format === 'hint' ? '3 / 2 / 1点' : q.points + '点';
+    h += `<div class="r-card"><div class="r-meta"><span class="r-chip">${FORMATS[q.format].name}</span><span class="r-pt">${pts}</span></div><div class="r-q">${esc(q.text)}</div>`;
+    if (q.choices) h += `<ul class="r-choices">${q.choices.map((x, i) => `<li><b>${letters[i]}</b>${esc(x)}</li>`).join('')}</ul>`;
+    if (q.items) h += `<ul class="r-choices">${q.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    if (q.format === 'hint' && q.hints) { const lv = q.st.level || 1; h += `<div class="r-hint">${q.hints.map((x, i) => `<div class="${i < lv ? '' : 'off'}">ヒント${i + 1}${i < lv ? '' : '（まだ）'}：${esc(x)}</div>`).join('')}</div>`; }
+    h += `<div class="r-ans"><div class="r-ans-l">正解</div><div class="r-ans-v">${esc(q.answer)}</div>${q.detail ? `<div class="r-ans-d">${esc(q.detail)}</div>` : ''}</div></div>`;
+    if (c.screen === 'question') {
+      const teams = eligibleTeams();
+      if (FORMATS[q.format].sec) h += L.timer
+        ? `<button class="r-btn r-timer run" data-act="timer"><span id="tleft">${timerLeftText()}</span><small>タップで最初から</small></button>`
+        : `<button class="r-btn r-timer pri" data-act="timer">回答タイマー ${FORMATS[q.format].sec}秒 スタート<small>問題を読み終わったら押す</small></button>`;
+      if (q.format === 'hint') {
+        const lv = q.st.level || 1;
+        h += `<div class="r-sec">ヒント${lv}を表示中（正解なら${4 - lv}点）</div><button class="r-btn" data-act="reveal" ${lv >= 3 ? 'disabled' : ''}>${lv >= 3 ? 'ヒントはここまで' : `ヒント${lv + 1}を出す`}</button>
+        <div class="r-sec">チームごとに ○ / ×</div><div class="r-card r-list">${teams.map(t => { const out = (q.st.out || []).includes(t.id); const p = q.result[t.id]; return `<div class="r-row" style="--c:${t.color}"><span class="r-dot"></span><span class="r-tn">${esc(t.name)}${out ? '　<span class="r-pt">回答権なし</span>' : p ? `　<b>+${p}点</b>` : ''}</span><div class="r-seg"><button class="${p ? 'sel-ok' : ''}" data-act="hintOk" data-t="${t.id}" ${out ? 'disabled' : ''}>○</button><button class="${out ? 'sel-ng' : ''}" data-act="hintNg" data-t="${t.id}" ${out || p ? 'disabled' : ''}>×</button></div></div>`; }).join('')}</div>`;
+      } else if (BUZZ_FORMATS.includes(q.format)) {
+        if (q.format === 'silhouette') h += `<div class="r-sec">文字の開き ${q.st.reveal || 1} / 4</div><button class="r-btn" data-act="reveal" ${(q.st.reveal || 1) >= 4 ? 'disabled' : ''}>もっと開く</button>`;
+        const bt = EV.teams.find(t => t.id === q.st.buzz);
+        h += `<div class="r-sec">${q.st.done ? '正解が出ました。「正解発表」へ進んでください' : '最初に手を挙げたチーム'}</div><div class="r-teams">${teams.map(t => { const lock = q.st.locked === t.id; return `<button class="r-team ${q.st.buzz === t.id || q.result[t.id] ? 'on' : ''} ${lock ? 'out' : ''}" style="--c:${t.color}" data-act="buzz" data-t="${t.id}" ${lock || q.st.done ? 'disabled' : ''}><span class="r-tn">${esc(t.name)}</span><span class="r-ts">${q.result[t.id] ? `正解 +${q.result[t.id]}点` : lock ? 'お手つき' : q.st.buzz === t.id ? '回答中' : '　'}</span></button>`; }).join('')}</div>`;
+        if (bt) h += `<div class="r-sec">回答権：${esc(bt.name)}</div><div class="r-2"><button class="r-btn ok" data-act="judge" data-ok="1">○ 正解</button><button class="r-btn ng" data-act="judge" data-ok="0">× お手つき</button></div>`;
+      } else if (q.format === 'nearpin') {
+        const money = q.unit === '円';
+        h += `<div class="r-sec">各チームの答え（いちばん近いチームに${q.points}点）</div><div class="r-card r-list">${teams.map(t => `<div class="r-row" style="--c:${t.color}"><span class="r-dot"></span><span class="r-tn">${esc(t.name)}${q.result[t.id] ? `　<b>+${q.result[t.id]}点</b>` : ''}</span><input class="r-in" type="text" inputmode="${money ? 'text' : 'decimal'}" enterkeyhint="done" data-near="${t.id}" value="${q.st.near && q.st.near[t.id] !== undefined ? esc(money ? fmtMoney(q.st.near[t.id]) : q.st.near[t.id]) : ''}" placeholder="${money ? '300万' : '数字'}"></div>`).join('')}</div><button class="r-btn pri" data-act="nearJudge">判定する</button>`;
+      } else {
+        h += `<div class="r-sec">正解したチームをタップ</div><div class="r-teams">${teams.map(t => `<button class="r-team ${q.result[t.id] ? 'on' : ''}" style="--c:${t.color}" data-act="toggle" data-t="${t.id}"><span class="r-tn">${esc(t.name)}</span><span class="r-ts">${q.result[t.id] ? `✓ 正解 +${q.result[t.id]}点` : '　'}</span></button>`).join('')}</div>`;
+      }
+    } else h += '<p class="r-note">正解発表中です。点数を直すときは「戻る」で出題画面に戻ってください。</p>';
+  }
+  if (c.screen === 'result' && !c.final && !winner() && !L.tb) h += `<div class="r-warn">同点です。サドンデスで決めます。</div><button class="r-btn pri" data-act="tiebreak">サドンデスを始める</button>`;
+  if (c.ri === 'tb' && c.screen === 'answer' && !winner()) h += `<div class="r-warn">まだ決まりません。</div><button class="r-btn pri" data-act="spare">次のサドンデス問題を出す</button>`;
+  h += `<div class="r-sec">得点</div><div class="r-card r-list">${ranking().map(({ t, s: sc }) => `<div class="r-row" style="--c:${t.color}"><span class="r-dot"></span><span class="r-tn">${esc(t.name)}</span><span class="r-score">${sc}</span><div class="r-step"><button data-act="adj" data-t="${t.id}" data-d="-1" aria-label="1点減らす">−</button><button data-act="adj" data-t="${t.id}" data-d="1" aria-label="1点増やす">＋</button></div></div>`).join('')}</div><p class="r-note">−／＋は手動の調整です。</p>`;
+  if (r && c.ri !== 'tb') h += `<div class="r-sec">時間調整</div><div class="r-2"><button class="r-btn" data-act="spare">予備問題を足す</button><button class="r-btn" data-act="cut" ${q ? '' : 'disabled'}>この問題で終える</button></div>`;
+  const last = L.step >= s.length - 1;
+  h += `<nav class="r-bar"><button class="r-btn" data-act="prev" ${L.step <= 0 ? 'disabled' : ''}>‹ 戻る</button><button class="r-btn pri" data-act="next" ${last ? 'disabled' : ''}>${c.screen === 'question' ? '正解発表' : c.screen === 'title' ? 'スタート' : '次へ'} ›</button></nav>`;
+  return h;
 }
 function rmSend(c) { try { if (c.open) c.send(rmPayload()); } catch {} }
 function rmBroadcast() { if (!RM.conns.length) return; const m = rmPayload(); RM.conns.forEach(c => { try { if (c.open) c.send(m); } catch {} }); }
@@ -1217,15 +1325,15 @@ function rmOnData(d) {
 function runRemote(id) {
   document.title = 'クイズ操作｜プロフィールクイズ大会';
   document.body.className = 'rm';
-  document.body.innerHTML = '<header><h1>クイズ操作</h1><span id="rmst" style="margin-left:auto;color:#cfd3de;font-size:13px">つないでいます…</span></header><main id="rmMain"><div class="card">PCとつないでいます…</div></main>';
-  const st = t => { $('#rmst').textContent = t; };
+  document.body.innerHTML = '<div class="r-nav"><div class="r-navt">クイズ操作</div><div id="rmst" class="r-conn">つないでいます…</div></div><main id="rmMain"><div class="r-head"><div class="r-title">接続中…</div><div class="r-sub">PCとつないでいます</div></div></main>';
+  const st = (t, on) => { const el = $('#rmst'); el.textContent = t; el.classList.toggle('on', !!on); };
   let peer = null, conn = null, lastStep = null, timer = null;
   const later = (f, ms) => { clearTimeout(timer); timer = setTimeout(f, ms); };
   const connect = () => {
     if (!peer || peer.destroyed) return;
     if (peer.disconnected) { try { peer.reconnect(); } catch {} later(connect, 3000); return; }
     const c = peer.connect(id, { reliable: true }); conn = c;
-    c.on('open', () => { st('🟢 つながっています'); c.send({ t: 'hello' }); });
+    c.on('open', () => { st('接続中', true); c.send({ t: 'hello' }); });
     c.on('data', onData);
     c.on('close', () => { if (conn !== c) return; st('切れました。つなぎ直しています…'); later(connect, 2000); });
     c.on('error', () => {});
@@ -1238,6 +1346,7 @@ function runRemote(id) {
       if (d.step === lastStep) m.querySelectorAll('[data-near]').forEach(i => { if (i.dataset.dirty) keep[i.dataset.near] = i.value; });
       m.innerHTML = d.html;
       m.querySelectorAll('[data-near]').forEach(i => { if (keep[i.dataset.near] !== undefined) { i.value = keep[i.dataset.near]; i.dataset.dirty = '1'; } });
+      if (d.step !== lastStep) window.scrollTo(0, 0);
       lastStep = d.step;
     } else if (d.t === 'tick') {
       const ti = m.querySelector('#timeinfo'); if (ti) ti.textContent = d.timeinfo;
